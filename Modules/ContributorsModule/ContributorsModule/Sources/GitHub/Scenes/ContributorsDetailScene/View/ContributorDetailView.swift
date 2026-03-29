@@ -27,6 +27,7 @@ struct ContributorDetailView: View {
                     Spacer()
                     StatsLoadingView(
                         isLoading: viewModel.isStatsLoading,
+                        stats: viewModel.contributorStats,
                         content: { stats in
                             statsSection(stats)
                         }
@@ -170,9 +171,9 @@ struct ContributorDetailView: View {
 // Loading wrapper views
 private struct StatsLoadingView<Content: View>: View {
     let isLoading: Bool
+    let stats: ContributorStats?
     let content: (ContributorStats) -> Content
-    @State private var stats: ContributorStats?
-    
+
     var body: some View {
         if isLoading && stats == nil {
             ProgressView()
