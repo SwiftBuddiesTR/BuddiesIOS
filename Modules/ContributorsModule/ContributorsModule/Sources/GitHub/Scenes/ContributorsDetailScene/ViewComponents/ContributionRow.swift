@@ -29,9 +29,11 @@ struct ContributionRow: View {
                             .lineLimit(1)
                     }
                     
-                    Text(contribution.createdAt ?? "")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                    if let date = contribution.createdDate {
+                        Text(date, format: .relative(presentation: .named))
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                 }
                 
                 Spacer(minLength: 0)

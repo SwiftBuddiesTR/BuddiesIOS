@@ -48,7 +48,7 @@ struct ContributorDetailView: View {
                     content: { contributions in
                         contributionsList(contributions)
                     },
-                    contributions: Array(viewModel.recentContributions ?? [])
+                    contributions: viewModel.recentContributions
                 )
                 
                 ScrollPositionIndicator(

@@ -13,7 +13,7 @@ import BuddiesNetwork
 @MainActor
 class ContributorDetailViewModel: ObservableObject {
     @Published private(set) var contributorStats: ContributorStats?
-    @Published private(set) var recentContributions: Set<ContributorContribution>?
+    @Published private(set) var recentContributions: [ContributorContribution] = []
     @Published private(set) var isStatsLoading = false
     @Published private(set) var isActivitiesLoading = false
     @Published private(set) var error: Error?
@@ -120,11 +120,11 @@ class ContributorDetailViewModel: ObservableObject {
     
     private func updateFilteredContributions() {
         let selectedRepos = Set(availableRepoFilters.filter(\.isSelected).map(\.name))
-        
-        if selectedRepos.isEmpty {
-            recentContributions = allContributions
-        } else {
-            recentContributions = allContributions.filter { selectedRepos.contains($0.repo.name) }
+        let visible = selectedRepos.isEmpty
+            ? allContributions
+            : allContributions.filter { selectedRepos.contains($0.repo.name) }
+        recentContributions = visible.sorted { lhs, rhs in
+            (lhs.createdDate ?? .distantPast) > (rhs.createdDate ?? .distantPast)
         }
     }
     
