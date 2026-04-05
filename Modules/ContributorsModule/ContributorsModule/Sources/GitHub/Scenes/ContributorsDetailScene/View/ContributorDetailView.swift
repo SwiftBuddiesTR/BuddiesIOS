@@ -50,11 +50,6 @@ struct ContributorDetailView: View {
                     },
                     contributions: viewModel.recentContributions
                 )
-                
-                ScrollPositionIndicator(
-                    coordinateSpace: "scroll",
-                    onReachBottom: viewModel.fetchActivities
-                )
             }
             .padding(.horizontal, 16)
         }
@@ -62,7 +57,6 @@ struct ContributorDetailView: View {
         .task(id: "fetchContributorDetails") {
             await viewModel.fetchContributorDetails()
         }
-        .coordinateSpace(name: "scroll")
         .refreshable {
             await viewModel.refresh()
         }
@@ -77,6 +71,13 @@ struct ContributorDetailView: View {
             if viewModel.isActivitiesLoading {
                 ProgressView()
                     .padding()
+            } else if viewModel.canLoadMore {
+                // Loads the next page as the end of the list scrolls into view.
+                Color.clear
+                    .frame(height: 1)
+                    .onAppear {
+                        Task { await viewModel.fetchActivities() }
+                    }
             }
         }
         .frame(maxWidth: .infinity)

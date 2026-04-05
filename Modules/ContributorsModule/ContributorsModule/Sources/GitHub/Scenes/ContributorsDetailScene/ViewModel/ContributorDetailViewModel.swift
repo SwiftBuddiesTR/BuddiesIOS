@@ -74,8 +74,9 @@ class ContributorDetailViewModel: ObservableObject {
         isActivitiesLoading = true
         paginationInfo.isFetching = true
 
-        defer { 
+        defer {
             isActivitiesLoading = false
+            paginationInfo.isFetching = false
         }
         
         do {

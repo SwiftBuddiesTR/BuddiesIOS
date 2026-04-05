@@ -6,8 +6,12 @@ struct PaginationInfo {
     var currentPage: Int = 0
     var isFetching: Bool = false
     
+    /// GitHub's events API only serves the latest 300 events; asking past that returns 422.
+    var maxItems: Int = 300
+
     var canLoadMore: Bool {
-        !isFetching && (currentPage == 0 || totalCount >= (currentPage * itemsPerPage))
+        guard !isFetching, currentPage * itemsPerPage < maxItems else { return false }
+        return currentPage == 0 || totalCount >= (currentPage * itemsPerPage)
     }
     
     mutating func nextPage() {
