@@ -23,7 +23,7 @@ public class GitHubContributorsViewModel: ObservableObject {
         let request = ContributorsRequest()
         do {
             for try await result in client.watch(request, cachePolicy: .returnCacheDataAndFetch) {
-                contributors = result.map { contributor in
+                contributors = result.filter { !$0.isBot }.map { contributor in
                     Contributor(
                         id: String(contributor.id),
                         name: contributor.login,
@@ -49,6 +49,12 @@ struct ContributorsRequest: Requestable {
         let avatarURL: String
         let htmlURL: String
         let contributions: Int
+        let type: String?
+        
+        /// Dependabot, GitHub Actions and similar accounts aren't community members.
+        var isBot: Bool {
+            type == "Bot" || login.hasSuffix("[bot]")
+        }
         
         enum CodingKeys: String, CodingKey {
             case login
@@ -56,6 +62,7 @@ struct ContributorsRequest: Requestable {
             case avatarURL = "avatar_url"
             case htmlURL = "html_url"
             case contributions
+            case type
         }
     }
     func httpProperties() -> HTTPOperation<ContributorsRequest>.HTTPProperties {

@@ -19,9 +19,9 @@ public struct GitHubContributorsView: View {
     
     public var body: some View {
         Group {
-            if viewModel.isLoading {
+            if viewModel.isLoading && viewModel.contributors.isEmpty {
                 ProgressView()
-            } else if let error = viewModel.error {
+            } else if let error = viewModel.error, viewModel.contributors.isEmpty {
                 VStack {
                     L.contributors_error_loading
                         .foregroundColor(.red)
@@ -38,6 +38,9 @@ public struct GitHubContributorsView: View {
             } else {
                 List(viewModel.contributors) { contributor in
                     ContributorRow(contributor: contributor)
+                }
+                .refreshable {
+                    await viewModel.fetchContributors()
                 }
             }
         }
