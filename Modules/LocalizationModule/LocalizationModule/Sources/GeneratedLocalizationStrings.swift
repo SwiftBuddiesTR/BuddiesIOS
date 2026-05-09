@@ -172,4 +172,8 @@ public enum L {
     @LocalizedString(key: "contributors.open.in.github") public static var contributors_open_in_github: Text
     /// Topluluğumuz hem yeni başlayanlar hem de deneyimli geliştiriciler için açık bir platform. Bizim için öğrenmek ve ortak ilgi alanlarına sahip insanlarla zaman geçirmek çok değerli. Arada mentorluk da yapıyoruz, yani tecrübelerimizi paylaşmak ve birbirimize destek olmak da önceliklerimizden biri.
     @LocalizedString(key: "about.paragraph3") public static var about_paragraph3: Text
+    /// Contributions
+    @LocalizedString(key: "contributors.stat.contributions") public static var contributors_stat_contributions: Text
+    /// Repos
+    @LocalizedString(key: "contributors.stat.repos") public static var contributors_stat_repos: Text
 }

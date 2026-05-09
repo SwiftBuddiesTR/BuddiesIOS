@@ -137,8 +137,8 @@ struct ContributorDetailView: View {
     private func statsSection(_ stats: ContributorStats) -> some View {
         VStack(spacing: 8) {
             HStack(spacing: 16) {
-                StatView(title: "Contributions", value: "\(contributor.contributions)")
-                StatView(title: "Repos", value: "\(stats.publicRepos)")
+                StatView(title: L.$contributors_stat_contributions.localized, value: "\(contributor.contributions)")
+                StatView(title: L.$contributors_stat_repos.localized, value: "\(stats.publicRepos)")
             }
             HStack(spacing: 16) {
                 StatView(title: L.$contributors_followers.localized, value: "\(stats.followers)")
