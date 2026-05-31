@@ -31,16 +31,15 @@ public struct BuddiesActionButton: View {
             Button(action: { clickAction() }) {
                 HStack {
                     if !iconName.isEmpty {
-                        Image(systemName: "person")
-                            .resizable()
-                            .frame(width: 40,height: 40)
+                        Image(systemName: iconName)
+                            .font(.title3)
                             .foregroundStyle(.white)
-                    } else { EmptyView() }
+                    }
                 }
                 label
                     .font(.body.bold())
                     .foregroundStyle(.white)
-                    .frame(height: 40)
+                    .frame(minHeight: 40)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
             .fillView(bgColor)
