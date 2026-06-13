@@ -14,5 +14,6 @@ let project = Project.module(
     dependencies: [
         .core,
         .design
-    ]
+    ],
+    hasTests: true
 ) 
