@@ -29,7 +29,8 @@ import Network
     private var builtDependencies: [String: Any] = [:]
     
     private func register<Product>(_ value: Product) {
-        let name = String(reflecting: value)
+        // Must match `DependencyKey<Product>.name`, which is derived from the type, not the value.
+        let name = DependencyKey<Product>().name
         builtDependencies[name] = value
     }
     
