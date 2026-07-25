@@ -97,11 +97,13 @@ struct ContributorDetailView: View {
                 .frame(height: 120)
                 .clipShape(Circle())
                 .shadow(radius: 5)
+                .accessibilityHidden(true)
             }
             
             Text(contributor.name)
                 .font(.title2)
                 .bold()
+                .accessibilityAddTraits(.isHeader)
             githubLinkButton
         }
         .frame(width: 140)
@@ -245,6 +247,8 @@ private struct ActivitiesLoadingView<Content: View>: View {
                                     Image(systemName: "xmark.circle.fill")
                                         .font(.caption)
                                 }
+                                .accessibilityLabel(L.$contributors_clear_filters.localized)
+                                .accessibilityValue(filter.name)
                             }
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)

@@ -29,6 +29,7 @@ struct ContributorRow: View {
                     }
                     .frame(width: 50, height: 50)
                     .clipShape(Circle())
+                    .accessibilityHidden(true)
                 }
                 
                 VStack(alignment: .leading) {
@@ -43,6 +44,7 @@ struct ContributorRow: View {
                 
                 Image(systemName: "chevron.right")
                     .foregroundColor(.secondary)
+                    .accessibilityHidden(true)
             }
         }
         .buttonStyle(.plain)

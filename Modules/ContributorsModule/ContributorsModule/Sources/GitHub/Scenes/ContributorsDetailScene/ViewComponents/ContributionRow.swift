@@ -45,11 +45,13 @@ struct ContributionRow: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.gray.opacity(0.1))
         )
+        .accessibilityElement(children: .combine)
     }
     
     private var eventIcon: some View {
         Image(systemName: iconName)
             .foregroundColor(iconColor)
+            .accessibilityHidden(true)
     }
     
     private var iconName: String {

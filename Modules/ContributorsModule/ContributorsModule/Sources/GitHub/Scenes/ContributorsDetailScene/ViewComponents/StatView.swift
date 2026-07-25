@@ -21,5 +21,6 @@ struct StatView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
+        .accessibilityElement(children: .combine)
     }
 } 
