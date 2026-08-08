@@ -22,6 +22,12 @@ struct ContributorStats: Codable {
     let avatarURL: String
     let htmlURL: String
     
+    /// GitHub returns `""` when no blog is set, and often stores it without a scheme (`example.com`).
+    var blogURL: URL? {
+        guard let blog = blog?.trimmingCharacters(in: .whitespaces), !blog.isEmpty else { return nil }
+        return URL(string: blog.contains("://") ? blog : "https://\(blog)")
+    }
+    
     enum CodingKeys: String, CodingKey {
         case login, id, followers, following, bio, company, location, name, blog
         case publicRepos = "public_repos"

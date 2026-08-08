@@ -124,9 +124,9 @@ struct ContributorDetailView: View {
                 if let location = stats.location {
                     Label(location, systemImage: "location")
                 }
-                if let blog = stats.blog {
-                    Link(destination: URL(string: blog) ?? URL(string: "https://github.com")!) {
-                        Label(blog, systemImage: "link")
+                if let blogURL = stats.blogURL {
+                    Link(destination: blogURL) {
+                        Label(blogURL.host() ?? blogURL.absoluteString, systemImage: "link")
                     }
                 }
             }
