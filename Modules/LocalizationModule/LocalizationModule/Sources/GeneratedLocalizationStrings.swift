@@ -176,4 +176,6 @@ public enum L {
     @LocalizedString(key: "contributors.stat.contributions") public static var contributors_stat_contributions: Text
     /// Repos
     @LocalizedString(key: "contributors.stat.repos") public static var contributors_stat_repos: Text
+    /// Search contributors
+    @LocalizedString(key: "contributors.search.prompt") public static var contributors_search_prompt: Text
 }

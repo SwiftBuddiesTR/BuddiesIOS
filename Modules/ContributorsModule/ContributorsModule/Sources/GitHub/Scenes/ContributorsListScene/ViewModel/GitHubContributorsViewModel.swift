@@ -6,6 +6,13 @@ public class GitHubContributorsViewModel: ObservableObject {
     @Published private(set) var contributors: [Contributor] = []
     @Published private(set) var isLoading = false
     @Published private(set) var error: Error?
+    @Published var searchText = ""
+    
+    var visibleContributors: [Contributor] {
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return contributors }
+        return contributors.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    }
     
     private let client: BuddiesClient
     

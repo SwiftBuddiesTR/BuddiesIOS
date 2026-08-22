@@ -1309,6 +1309,23 @@
           }
         }
       }
+    },
+    "contributors.search.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search contributors"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katkıda bulunanlarda ara"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
