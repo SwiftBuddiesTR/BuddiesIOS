@@ -29,17 +29,9 @@ class ContributorDetailViewModel: ObservableObject {
     private let contributor: Contributor
     private let client: BuddiesClient
     
-    init(contributor: Contributor) {
+    init(contributor: Contributor, client: BuddiesClient) {
         self.contributor = contributor
-        let interceptorProvider = GitHubInterceptorProvider(
-            client: URLSessionClient(sessionConfiguration: .default)
-        )
-        
-        self.client = BuddiesClient(
-            networkTransporter: BuddiesRequestChainNetworkTransport.getChainNetworkTransport(
-                interceptorProvider: interceptorProvider
-            )
-        )
+        self.client = client
     }
     
     func fetchContributorDetails() async {

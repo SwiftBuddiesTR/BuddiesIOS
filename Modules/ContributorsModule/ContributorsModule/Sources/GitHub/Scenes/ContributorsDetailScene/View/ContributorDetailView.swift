@@ -9,14 +9,15 @@
 import SwiftUI
 import Design
 import Localization
+import Network
 
 struct ContributorDetailView: View {
     let contributor: Contributor
     @StateObject private var viewModel: ContributorDetailViewModel
     
-    init(contributor: Contributor) {
+    init(contributor: Contributor, client: BuddiesClient) {
         self.contributor = contributor
-        _viewModel = StateObject(wrappedValue: ContributorDetailViewModel(contributor: contributor))
+        _viewModel = StateObject(wrappedValue: ContributorDetailViewModel(contributor: contributor, client: client))
     }
     
     var body: some View {

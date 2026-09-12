@@ -13,28 +13,25 @@ import Network
 @MainActor
 public struct GitHubContributorsModule: @preconcurrency ContributorsModuleProtocol {
     private var contributorsView: GitHubContributorsView!
-    private let sessionConfiguration: URLSessionConfiguration
+    /// Shared by the list and detail screens so they use one session and one response cache.
+    private let client: BuddiesClient
     
     public init(sessionConfiguration: URLSessionConfiguration = .default) {
-        self.sessionConfiguration = sessionConfiguration
-        self.contributorsView = makeContributorsView()
+        self.client = Self.makeNetworkClient(sessionConfiguration: sessionConfiguration)
+        self.contributorsView = GitHubContributorsView(
+            viewModel: GitHubContributorsViewModel(client: client)
+        )
     }
     
     public func getContributorsView() -> GitHubContributorsView {
         return contributorsView
     }
     
-    private func makeContributorsView() -> GitHubContributorsView {
-        let viewModel = makeViewModel()
-        return GitHubContributorsView(viewModel: viewModel)
+    func makeDetailView(for contributor: Contributor) -> ContributorDetailView {
+        ContributorDetailView(contributor: contributor, client: client)
     }
     
-    private func makeViewModel() -> GitHubContributorsViewModel {
-        let client = makeNetworkClient()
-        return GitHubContributorsViewModel(client: client)
-    }
-    
-    private func makeNetworkClient() -> BuddiesClient {
+    private static func makeNetworkClient(sessionConfiguration: URLSessionConfiguration) -> BuddiesClient {
         let interceptorProvider = GitHubInterceptorProvider(
             client: URLSessionClient(sessionConfiguration: sessionConfiguration)
         )
