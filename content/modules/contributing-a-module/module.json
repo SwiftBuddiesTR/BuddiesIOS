@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schema/module.schema.json",
+  "title": "Contributing a Module",
+  "summary": "Share what you know: how a Buddies learning module is structured and how to get yours into the app.",
+  "level": "beginner",
+  "tags": ["community", "open-source"],
+  "authors": [{ "name": "SwiftBuddies", "github": "SwiftBuddiesTR" }],
+  "lessons": [
+    { "slug": "how-modules-work", "file": "01-how-modules-work.md" },
+    { "slug": "writing-good-lessons", "file": "02-writing-good-lessons.md" },
+    { "slug": "opening-a-pull-request", "file": "03-opening-a-pull-request.md" }
+  ]
+}
