@@ -12,6 +12,7 @@ import ProjectDescriptionHelpers
 let project = Project.module(
     name: "Network",
     dependencies: [
-        .buddiesNetwork
+        .buddiesNetwork,
+        .supabase
     ]
 )

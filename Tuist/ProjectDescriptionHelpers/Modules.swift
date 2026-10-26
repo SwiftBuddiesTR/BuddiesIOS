@@ -54,6 +54,7 @@ public enum Module: String, CaseIterable {
     case contributors
     case googleSignIn = "GoogleSignIn"
     case buddiesNetwork = "BuddiesNetwork"
+    case supabase = "Supabase"
 
     public var targetDependency: TargetDependency {
         switch self {
@@ -81,119 +82,20 @@ public enum Module: String, CaseIterable {
             return contributorsModule
         case .googleSignIn, .buddiesNetwork:
             return .external(name: self.rawValue)
+        case .supabase:
+            return .package(product: self.rawValue)
         }
     }
 
-    public var target: Target {
+    /// Packages integrated through Xcode's native SwiftPM rather than Tuist's generated projects.
+    /// Xcode tolerates packages that still declare iOS < 15; Tuist-generated package projects fail
+    /// to build with Xcode 26+ in that case. Every project using one of these must list it in `packages`.
+    public var package: Package? {
         switch self {
-        case .core:
-            Target.featureTarget(
-                name: "Core",
-                productName: "Core",
-                dependencies:
-                    [.auth,
-                     .network,
-                     .googleSignIn
-                     ]
-            )
-        case .localization:
-            Target.featureTarget(
-                name: "Localization",
-                productName: "Localization",
-                dependencies: [],
-                hasResources: true
-            )
-        case .design:
-            Target.featureTarget(
-                name: "Design",
-                productName: "Design",
-                dependencies: [.localization],
-                hasResources: true
-            )
-        case .network:
-            Target.featureTarget(
-                name: "Network",
-                productName: "Network",
-                dependencies: [
-                    .buddiesNetwork
-                ]
-            )
-        case .auth:
-            Target.featureTarget(
-                name: "Auth",
-                productName: "Auth",
-                dependencies: [
-                    .network,
-                    .googleSignIn,
-                ]
-            )
-        case .onboarding:
-            Target.featureTarget(
-                name: "Onboarding",
-                productName: "Onboarding",
-                dependencies: [
-                    .design,
-                    .core,
-                ]
-            )
-        case .login:
-            Target.featureTarget(
-                name: "Login",
-                productName: "Login",
-                dependencies: [
-                    .design,
-                    .auth,
-                    .network,
-                    .core,
-                    .googleSignIn,
-                ]
-            )
-        case .feed:
-            Target.featureTarget(
-                name: "Feed",
-                productName: "Feed",
-                dependencies: [
-                    .core,
-                    .design,
-                    .googleSignIn,
-                ]
-            )
-        case .map:
-            Target.featureTarget(
-                name: "Map",
-                productName: "Map",
-                dependencies: [
-                    .core,
-                    .design
-                ]
-            )
-        case .profile:
-            Target.featureTarget(
-                name: "Profile",
-                productName: "Profile",
-                dependencies: [
-                    .design,
-                    .auth,
-                    .network,
-                    .core,
-                    .googleSignIn,
-                ]
-            )
-        case .contributors:
-            Target.featureTarget(
-                name: "Contributors",
-                productName: "Contributors",
-                dependencies: [
-                    .core,
-                    .design
-                ]
-            )
-        case .googleSignIn, .buddiesNetwork:
-            Target.featureTarget(
-            name: "",
-            productName: "",
-            dependencies: []
-        )
+        case .supabase:
+            return .remote(url: "https://github.com/supabase/supabase-swift.git", requirement: .upToNextMajor(from: "2.55.0"))
+        default:
+            return nil
         }
     }
 }

@@ -4,6 +4,7 @@ import ProjectDescriptionHelpers
 
 let project = Project(
     name: "Buddies",
+    packages: [Module.supabase].compactMap(\.package),
     targets: [
         .target(
             name: "SwiftBuddiesIOS",
@@ -19,6 +20,9 @@ let project = Project(
                     "UILaunchStoryboardName": "LaunchScreen",
                     "CLIENT_ID": "1015261010783-dq3s025o2j6pcj81ped6nqpbiv5m1fvr.apps.googleusercontent.com",
                     "REVERSED_CLIENT_ID": "com.googleusercontent.apps.1015261010783-dq3s025o2j6pcj81ped6nqpbiv5m1fvr",
+                    // Public values: the publishable key only grants what row-level security allows.
+                    "SUPABASE_URL": "https://hhtqatpehtpqobjlrgst.supabase.co",
+                    "SUPABASE_PUBLISHABLE_KEY": "",
                     "NSLocationWhenInUseUsageDescription": "Your location is needed to provide location-based features.",
                     "NSCameraUsageDescription": "Camera is needed to take photos.",
                     "CFBundleURLTypes": [
@@ -49,6 +53,8 @@ let project = Project(
                 Module.localization.targetDependency,
                 Module.core.targetDependency,
                 Module.network.targetDependency,
+                // Link native SwiftPM products once, in the app; the modules are static libraries.
+                Module.supabase.targetDependency,
             ]
         ),
         Module.localicationCodegen,

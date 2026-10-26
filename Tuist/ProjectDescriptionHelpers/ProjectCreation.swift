@@ -48,6 +48,7 @@ public extension Project {
         return Project(
             name: name,
             organizationName: "Buddies",
+            packages: dependencies.compactMap(\.package),
             targets: targets
         )
     }
