@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import Auth
 import Network
 //import Core
 
@@ -21,8 +20,6 @@ import Network
     public static var shared: DependencyContainer = .init()
     
     let buddiesNetwork = DependencyKey<BuddiesClient>()
-    let buddiesAuthenticator = DependencyKey<BuddiesAuthenticationService>()
-    let authManager = DependencyKey<AuthenticationManager>()
     
     private init() { }
     
@@ -43,9 +40,8 @@ import Network
     
     @MainActor
     public func build() {
-        let accessToken: (() -> String?) = {
-            KeychainManager.shared.get(key: .accessToken)
-        }
+        // The legacy BuddiesNetwork backend is gone; Supabase handles its own session tokens.
+        let accessToken: (() -> String?) = { nil }
         
         let buddiesInterceptorProvider = BuddiesInterceptorProvider(
             client: .init(
@@ -63,16 +59,5 @@ import Network
         )
         register(buddiesClient)
         BuddiesClient.shared = buddiesClient
-        
-        let buddiesAuthService = BuddiesAuthenticationService(
-            notificationCenter: .default,
-            apiClient: .shared
-        )
-        register(buddiesAuthService)
-        BuddiesAuthenticationService.shared = buddiesAuthService
-        
-        let authenticationManager = AuthenticationManager(authService: BuddiesAuthenticationService.shared)
-        AuthenticationManager.shared = authenticationManager
-        register(authenticationManager)
     }
 }

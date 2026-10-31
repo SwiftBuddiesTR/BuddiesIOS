@@ -19,8 +19,8 @@ public let localizationModule = TargetDependency.project(target: "Localization",
 public let designModule = TargetDependency.project(target: "Design",
                                                  path: .relativeToRoot("Modules/DesignModule"))
 
-public let authModule = TargetDependency.project(target: "Auth",
-                                               path: .relativeToRoot("Modules/AuthModule"))
+public let accountModule = TargetDependency.project(target: "Account",
+                                                  path: .relativeToRoot("Modules/AccountModule"))
 
 public let onboardingModule = TargetDependency.project(target: "Onboarding",
                                                      path: .relativeToRoot("Modules/OnboardingModule"))
@@ -45,14 +45,13 @@ public enum Module: String, CaseIterable {
     case localization
     case design
     case network
-    case auth
+    case account
     case onboarding
     case login
     case feed
     case map
     case profile
     case contributors
-    case googleSignIn = "GoogleSignIn"
     case buddiesNetwork = "BuddiesNetwork"
     case supabase = "Supabase"
 
@@ -66,8 +65,8 @@ public enum Module: String, CaseIterable {
             return localizationModule
         case .design:
             return designModule
-        case .auth:
-            return authModule
+        case .account:
+            return accountModule
         case .onboarding:
             return onboardingModule
         case .login:
@@ -80,7 +79,7 @@ public enum Module: String, CaseIterable {
             return profileModule
         case .contributors:
             return contributorsModule
-        case .googleSignIn, .buddiesNetwork:
+        case .buddiesNetwork:
             return .external(name: self.rawValue)
         case .supabase:
             return .package(product: self.rawValue)

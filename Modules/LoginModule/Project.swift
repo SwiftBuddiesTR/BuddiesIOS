@@ -13,9 +13,7 @@ let project = Project.module(
     name: "Login",
     dependencies: [
         .design,
-        .auth,
-        .network,
-        .core,
-        .googleSignIn
+        .account,
+        .core
     ]
 ) 

@@ -33,7 +33,7 @@ final class SignInAppleHelper: NSObject {
         self.completionHandler = completionHandler
     }
     
-    public func startSignInWithAppleFlow() async throws -> SignInWithAppleResult {
+    func startSignInWithAppleFlow() async throws -> SignInWithAppleResult {
         try await withCheckedThrowingContinuation { continuation in
             self.startSignInWithAppleFlow { result in
                 switch result {
@@ -122,15 +122,19 @@ extension SignInAppleHelper: ASAuthorizationControllerDelegate {
             completionHandler?(.failure(URLError(.badServerResponse)))
             return
         }
-        let name = appleIDCredential.fullName?.givenName
-        let email = appleIDCredential.email
-        let tokens = SignInWithAppleResult(token: idTokenString, nonce: nonce, name: name, email: email)
-        completionHandler?(.success(tokens))
+        let fullName = appleIDCredential.fullName.map {
+            PersonNameComponentsFormatter.localizedString(from: $0, style: .default)
+        }
+        let result = SignInWithAppleResult(
+            idToken: idTokenString,
+            nonce: nonce,
+            fullName: fullName?.isEmpty == false ? fullName : nil
+        )
+        completionHandler?(.success(result))
     }
     
     public func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-        debugPrint("Sign in with Apple errored: \(error)")
-        completionHandler?(.failure(URLError(.cannotFindHost)))
+        completionHandler?(.failure(error))
     }
 
 }

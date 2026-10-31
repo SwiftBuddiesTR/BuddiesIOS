@@ -13,7 +13,6 @@ let project = Project.module(
     name: "Feed",
     dependencies: [
         .core,
-        .design,
-        .googleSignIn
+        .design
     ]
 ) 

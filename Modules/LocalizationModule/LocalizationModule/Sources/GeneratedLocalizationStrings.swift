@@ -178,4 +178,24 @@ public enum L {
     @LocalizedString(key: "contributors.stat.repos") public static var contributors_stat_repos: Text
     /// Search contributors
     @LocalizedString(key: "contributors.search.prompt") public static var contributors_search_prompt: Text
+    /// Sign in to Buddies
+    @LocalizedString(key: "signin.title") public static var signin_title: Text
+    /// Browsing is open to everyone. Sign in to create events and set up your profile.
+    @LocalizedString(key: "signin.message") public static var signin_message: Text
+    /// Sign-in failed. Please try again.
+    @LocalizedString(key: "signin.error") public static var signin_error: Text
+    /// Sign In
+    @LocalizedString(key: "button.sign.in") public static var button_sign_in: Text
+    /// Close
+    @LocalizedString(key: "button.close") public static var button_close: Text
+    /// Sign Out
+    @LocalizedString(key: "settings.sign.out") public static var settings_sign_out: Text
+    /// Delete Account
+    @LocalizedString(key: "settings.delete.account") public static var settings_delete_account: Text
+    /// Delete your account?
+    @LocalizedString(key: "settings.delete.account.confirm.title") public static var settings_delete_account_confirm_title: Text
+    /// This permanently deletes your profile and the events you created. This can't be undone.
+    @LocalizedString(key: "settings.delete.account.confirm.message") public static var settings_delete_account_confirm_message: Text
+    /// Contact Us
+    @LocalizedString(key: "settings.contact") public static var settings_contact: Text
 }

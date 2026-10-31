@@ -1,5 +1,5 @@
 //
-//  AuthModule.swift
+//  AccountModule.swift
 //  BuddiesIOSManifests
 //
 //  Created by Anıl Taşkıran on 15.05.2025.
@@ -10,9 +10,9 @@ import ProjectDescription
 import ProjectDescriptionHelpers
 
 let project = Project.module(
-    name: "Auth",
+    name: "Account",
     dependencies: [
         .network,
-        .googleSignIn
+        .supabase
     ]
 ) 
