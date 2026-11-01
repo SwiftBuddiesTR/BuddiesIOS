@@ -15,11 +15,16 @@ struct EditProfile: View {
     @Environment(\.colorScheme) var colorScheme
     @StateObject private var viewModel = ProfileEditViewModel()
     @State private var showAlert = false
+    @State private var saved = false
     
     var body: some View {
         Form {
             Section(header: L.profile_section_user_info) {
+                TextField(L.$profile_field_full_name.localized, text: $viewModel.fullName)
+                    .textContentType(.name)
+                
                 TextField(L.$profile_field_username.localized, text: $viewModel.username)
+                    .textInputAutocapitalization(.never)
                     .disableAutocorrection(true)
                 
                 TextField(L.$textfield_linkedin_url.localized, text: $viewModel.linkedinURL)
@@ -28,13 +33,14 @@ struct EditProfile: View {
                 
                 TextField(L.$textfield_github_url.localized, text: $viewModel.githubURL)
                     .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
                     .autocorrectionDisabled(true)
             }
             
             Section {
                 Button(action: {
                     Task {
-                        await viewModel.saveProfile()
+                        saved = await viewModel.saveProfile()
                         showAlert = true
                     }
                 }) {
@@ -44,7 +50,7 @@ struct EditProfile: View {
                     
                 }
                 .buttonStyle(.styled(style: .secondary()))
-                .disabled(viewModel.username.isEmpty)
+                .disabled(viewModel.username.isEmpty || viewModel.isSaving)
                 
             }
             .foregroundStyle(viewModel.username.isEmpty ? .white.opacity(0.9) : .white)
@@ -59,10 +65,10 @@ struct EditProfile: View {
         .navigationTitle(L.$profile_title_edit.localized)
         .alert(L.$alert_info_title.localized, isPresented: $showAlert) {
             Button(L.$alert_info_button_ok.localized, role: .cancel) {
-                dismiss()
+                if saved { dismiss() }
             }
         } message: {
-            Text(viewModel.usernameMessage + ",\n " + viewModel.socialMessage)
+            saved ? L.profile_save_success : L.profile_save_failed
         }
     }
 }

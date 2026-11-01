@@ -1496,6 +1496,74 @@
           }
         }
       }
+    },
+    "profile.guest.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're browsing as a guest"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misafir olarak geziyorsun"
+          }
+        }
+      }
+    },
+    "profile.field.full.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad"
+          }
+        }
+      }
+    },
+    "profile.save.success" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile saved."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil kaydedildi."
+          }
+        }
+      }
+    },
+    "profile.save.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save. Usernames are 3–30 letters, numbers, dots, dashes or underscores, and must be unique. Links must start with https://."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilemedi. Kullanıcı adı 3–30 karakter olmalı; harf, rakam, nokta, tire veya alt çizgi içerebilir ve benzersiz olmalı. Bağlantılar https:// ile başlamalı."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -198,4 +198,12 @@ public enum L {
     @LocalizedString(key: "settings.delete.account.confirm.message") public static var settings_delete_account_confirm_message: Text
     /// Contact Us
     @LocalizedString(key: "settings.contact") public static var settings_contact: Text
+    /// You're browsing as a guest
+    @LocalizedString(key: "profile.guest.title") public static var profile_guest_title: Text
+    /// Name
+    @LocalizedString(key: "profile.field.full.name") public static var profile_field_full_name: Text
+    /// Profile saved.
+    @LocalizedString(key: "profile.save.success") public static var profile_save_success: Text
+    /// Couldn't save. Usernames are 3–30 letters, numbers, dots, dashes or underscores, and must be unique. Links must start with https://.
+    @LocalizedString(key: "profile.save.failed") public static var profile_save_failed: Text
 }
