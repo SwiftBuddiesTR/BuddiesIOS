@@ -206,4 +206,22 @@ public enum L {
     @LocalizedString(key: "profile.save.success") public static var profile_save_success: Text
     /// Couldn't save. Usernames are 3–30 letters, numbers, dots, dashes or underscores, and must be unique. Links must start with https://.
     @LocalizedString(key: "profile.save.failed") public static var profile_save_failed: Text
+    /// Report Event
+    @LocalizedString(key: "event.report") public static var event_report: Text
+    /// Spam
+    @LocalizedString(key: "event.report.reason.spam") public static var event_report_reason_spam: Text
+    /// Inappropriate
+    @LocalizedString(key: "event.report.reason.inappropriate") public static var event_report_reason_inappropriate: Text
+    /// Misleading
+    @LocalizedString(key: "event.report.reason.misleading") public static var event_report_reason_misleading: Text
+    /// Thanks. We'll review this event.
+    @LocalizedString(key: "event.report.sent") public static var event_report_sent: Text
+    /// Block Organizer
+    @LocalizedString(key: "event.block.organizer") public static var event_block_organizer: Text
+    /// You won't see events from this person anymore.
+    @LocalizedString(key: "event.block.confirm") public static var event_block_confirm: Text
+    /// Delete Event
+    @LocalizedString(key: "event.delete") public static var event_delete: Text
+    /// Organized by %@
+    @LocalizedString(key: "event.organizer") public static var event_organizer: Text
 }

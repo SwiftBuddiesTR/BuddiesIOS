@@ -8,10 +8,25 @@
 import SwiftUI
 import MapKit
 import Localization
+import Account
+import Login
 
 struct EventDetailsView: View {
     
     var event: EventModel
+    
+    @EnvironmentObject private var vm: MapViewModel
+    @ObservedObject private var account = AccountService.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var showSignIn = false
+    @State private var showBlockConfirmation = false
+    @State private var showDeleteConfirmation = false
+    @State private var showReportSent = false
+    @State private var showError = false
+    
+    private var isOwner: Bool {
+        account.userID?.uuidString.lowercased() == event.ownerId.lowercased()
+    }
     
     var body: some View {
         ScrollView {
@@ -33,12 +48,47 @@ struct EventDetailsView: View {
         
         }
         .background(.ultraThinMaterial)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                actionsMenu
+            }
+        }
+        .sheet(isPresented: $showSignIn) {
+            AuthenticationView()
+        }
+        .confirmationDialog(L.$event_block_organizer.localized, isPresented: $showBlockConfirmation, titleVisibility: .visible) {
+            Button(L.$event_block_organizer.localized, role: .destructive) {
+                Task {
+                    if await vm.blockOrganizer(of: event) { dismiss() } else { showError = true }
+                }
+            }
+        } message: {
+            L.event_block_confirm
+        }
+        .confirmationDialog(L.$event_delete.localized, isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
+            Button(L.$event_delete.localized, role: .destructive) {
+                Task {
+                    if await vm.deleteEvent(event) { dismiss() } else { showError = true }
+                }
+            }
+        }
+        .alert(L.$alert_info_title.localized, isPresented: $showReportSent) {
+            Button(L.$alert_button_ok.localized, role: .cancel) {}
+        } message: {
+            L.event_report_sent
+        }
+        .alert(L.$alert_error_title.localized, isPresented: $showError) {
+            Button(L.$alert_button_ok.localized, role: .cancel) {}
+        } message: {
+            Text(L.$alert_error_generic.localized)
+        }
     }
 }
 
 
 #Preview {
-    EventDetailsView(event: EventModel(uid: UUID().uuidString,category: .init(name: "", color: ""), name: "test", aboutEvent: "test", startDate: "", dueDate: "", latitude: 12, longitude: 12))
+    EventDetailsView(event: EventModel(uid: UUID().uuidString,category: .mock, name: "test", aboutEvent: "test", startDate: .now, dueDate: .now, latitude: 12, longitude: 12))
+        .environmentObject(MapViewModel())
 }
 
 // MARK: COMPONENTS
@@ -63,29 +113,58 @@ extension EventDetailsView {
     }
     
     private var eventDates: some View {
-        // ISO 8601 formatını çözmek için doğru formatı kullanıyoruz
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
-        dateFormatter.timeZone = TimeZone(secondsFromGMT: 0)
-        
-        let displayFormatter = DateFormatter()
-        displayFormatter.dateStyle = .medium
-        displayFormatter.timeStyle = .short
-        
-        return VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             L.event_details_between
                 .font(.title2)
                 .fontWeight(.bold)
             
-            if let startDate = dateFormatter.date(from: event.startDate) {
-                let formattedStartDate = displayFormatter.string(from: startDate)
-                Text(formattedStartDate)
+            Text(event.startDate.formatted(date: .abbreviated, time: .shortened))
+            Text(event.dueDate.formatted(date: .abbreviated, time: .shortened))
+        }
+    }
+    
+    private var actionsMenu: some View {
+        Menu {
+            if isOwner {
+                Button(role: .destructive) {
+                    showDeleteConfirmation = true
+                } label: {
+                    Label(L.$event_delete.localized, systemImage: "trash")
+                }
+            } else {
+                Menu {
+                    reportButton(L.$event_report_reason_spam.localized, reason: "spam")
+                    reportButton(L.$event_report_reason_inappropriate.localized, reason: "inappropriate")
+                    reportButton(L.$event_report_reason_misleading.localized, reason: "misleading")
+                } label: {
+                    Label(L.$event_report.localized, systemImage: "flag")
+                }
+                Button(role: .destructive) {
+                    requireSignIn { showBlockConfirmation = true }
+                } label: {
+                    Label(L.$event_block_organizer.localized, systemImage: "hand.raised")
+                }
             }
-            
-            if let dueDate = dateFormatter.date(from: event.dueDate) {
-                let formattedDueDate = displayFormatter.string(from: dueDate)
-                Text(formattedDueDate)
+        } label: {
+            Image(systemName: "ellipsis.circle")
+        }
+    }
+    
+    private func reportButton(_ title: String, reason: String) -> some View {
+        Button(title) {
+            requireSignIn {
+                Task {
+                    if await vm.reportEvent(event, reason: reason) { showReportSent = true } else { showError = true }
+                }
             }
+        }
+    }
+    
+    private func requireSignIn(_ action: () -> Void) {
+        if account.isSignedIn {
+            action()
+        } else {
+            showSignIn = true
         }
     }
     

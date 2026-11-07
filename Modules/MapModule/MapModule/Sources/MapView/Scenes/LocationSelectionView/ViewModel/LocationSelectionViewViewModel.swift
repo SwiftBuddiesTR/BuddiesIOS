@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftData
 import MapKit
 
 class LocationSelectionViewViewModel: ObservableObject {
@@ -36,6 +35,11 @@ class LocationSelectionViewViewModel: ObservableObject {
     
     
     func createEvent(event: NewEventModel) async -> String? {
-        await mapService.createEvent(event: event)
+        do {
+            return try await mapService.createEvent(event: event)
+        } catch {
+            debugPrint(error)
+            return nil
+        }
     }
 }

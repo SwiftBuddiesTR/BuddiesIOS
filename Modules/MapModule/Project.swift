@@ -13,6 +13,10 @@ let project = Project.module(
     name: "Map",
     dependencies: [
         .core,
-        .design
+        .design,
+        .account,
+        .network,
+        .login,
+        .supabase
     ]
 ) 

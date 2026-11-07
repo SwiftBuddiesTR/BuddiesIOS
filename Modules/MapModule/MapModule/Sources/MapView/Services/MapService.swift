@@ -6,135 +6,128 @@
 //
 
 import Foundation
-import BuddiesNetwork
+import Supabase
 import Network
 
-class MapService {
-    
-    private let apiClient: BuddiesClient!
-    
-    init() {
-        self.apiClient = .shared
+/// Events live in Supabase. Row-level security lets anyone read visible events and only
+/// signed-in users create, delete, report, or block.
+struct MapService {
+    private let client: SupabaseClient
+
+    init(client: SupabaseClient = SupabaseProvider.client) {
+        self.client = client
     }
-    
-    func createEvent(event: NewEventModel) async -> String? {
-        let request = MapCreateEventRequest(
-            category: event.category.name,
+
+    func fetchCategories() async throws -> Categories {
+        try await client
+            .from("event_categories")
+            .select("id,name,color")
+            .order("position")
+            .execute()
+            .value
+    }
+
+    /// Upcoming and ongoing events, plus ones that ended in the last day.
+    func fetchEvents(categories: Categories) async throws -> [EventModel] {
+        let rows: [EventRow] = try await client
+            .from("events")
+            .select()
+            .gte("ends_at", value: Date.now.addingTimeInterval(-24 * 60 * 60))
+            .order("starts_at")
+            .execute()
+            .value
+
+        return rows.compactMap { row in
+            guard let category = categories.first(where: { $0.id == row.categoryId }) else { return nil }
+            return EventModel(
+                uid: row.id.uuidString,
+                ownerId: row.ownerId.uuidString,
+                category: category,
+                name: row.name,
+                aboutEvent: row.description,
+                startDate: row.startsAt,
+                dueDate: row.endsAt,
+                latitude: row.latitude,
+                longitude: row.longitude
+            )
+        }
+    }
+
+    func createEvent(event: NewEventModel) async throws -> String {
+        guard let latitude = event.latitude, let longitude = event.longitude else {
+            throw URLError(.badURL)
+        }
+        let insert = EventInsert(
+            categoryId: event.category.id,
             name: event.name,
             description: event.description,
-            startDate: event.startDate,
-            dueDate: event.dueDate,
-            latitude: event.latitude,
-            longitude: event.longitude
+            startsAt: event.startDate,
+            endsAt: event.dueDate,
+            latitude: latitude,
+            longitude: longitude
         )
-        
-        
-        do {
-            let data = try await apiClient.perform(request)
-            print("new event created \(data)")
-            return data.uid
-        } catch {
-            debugPrint(error)
-            return nil
-        }
+        let row: EventRow = try await client
+            .from("events")
+            .insert(insert)
+            .select()
+            .single()
+            .execute()
+            .value
+        return row.id.uuidString
     }
-    
-    
-    func fetchEvents() async -> [EventModel] {
-        let request = MapGetEventsRequest()
-        var fetchedEvents: [EventModel] = []
 
-        do {
-            for try await response in apiClient.watch(request, cachePolicy: .returnCacheDataAndFetch) {
-                guard let mapEvents = response.events else {
-                    return []
-                }
-                
-                let events: [EventModel] = mapEvents.compactMap { mapEvent in
-                    guard
-                        let uid = mapEvent.uid,
-                        let categoryString = mapEvent.category,
-                        let category = Categories.mock.first(where: { $0.name == categoryString }),
-                        let name = mapEvent.name,
-                        let description = mapEvent.description,
-                        let startDate = mapEvent.startDate,
-                        let dueDate = mapEvent.dueDate,
-                        let latitude = mapEvent.latitude,
-                        let longitude = mapEvent.longitude
-                    else {
-                        return nil
-                    }
-                    
-                    return EventModel(
-                        uid: uid,
-                        category: category,
-                        name: name,
-                        aboutEvent: description,
-                        startDate: startDate,
-                        dueDate: dueDate,
-                        latitude: latitude,
-                        longitude: longitude
-                    )
-                }
-                fetchedEvents = events
-                print("fetched events count: that is the counts of events in the database\(fetchedEvents.count)")
-                
-            }
-            
-        } catch {
-            debugPrint(error)
-        }
-        
-        return fetchedEvents
+    func deleteEvent(id: String) async throws {
+        try await client.from("events").delete().eq("id", value: id).execute()
+    }
+
+    func reportEvent(id: String, reason: String) async throws {
+        try await client
+            .from("reports")
+            .insert(["event_id": id, "reason": reason])
+            .execute()
+    }
+
+    func blockUser(id: String) async throws {
+        try await client
+            .from("blocked_users")
+            .insert(["blocked_id": id])
+            .execute()
     }
 }
 
+private struct EventRow: Decodable {
+    let id: UUID
+    let ownerId: UUID
+    let categoryId: String
+    let name: String
+    let description: String
+    let startsAt: Date
+    let endsAt: Date
+    let latitude: Double
+    let longitude: Double
 
-struct MapCreateEventRequest: Requestable {
-    let category: String?
-    let name: String?
-    let description: String?
-    let startDate: String?
-    let dueDate: String?
-    let latitude: Double?
-    let longitude: Double?
-    
     enum CodingKeys: String, CodingKey {
-        case category = "category"
-        case name = "name"
-        case description = "description"
-        case startDate = "startDate"
-        case dueDate = "dueDate"
-        case latitude = "latitude"
-        case longitude = "longitude"
-    }
-    
-    struct Data: Decodable {
-        var uid: String?
-    }
-    
-    func httpProperties() -> BuddiesNetwork.HTTPOperation<MapCreateEventRequest>.HTTPProperties {
-        .init(
-            url: APIs.Map.createEvent.url(),
-            httpMethod: .post,
-            data: self
-        )
+        case id, name, description, latitude, longitude
+        case ownerId = "owner_id"
+        case categoryId = "category_id"
+        case startsAt = "starts_at"
+        case endsAt = "ends_at"
     }
 }
 
+private struct EventInsert: Encodable {
+    let categoryId: String
+    let name: String
+    let description: String
+    let startsAt: Date
+    let endsAt: Date
+    let latitude: Double
+    let longitude: Double
 
-struct MapGetEventsRequest: Requestable {
-    struct Data: Codable {
-        let count: Int?
-        let events: [MapEventModel]?
-    }
-    
-    func httpProperties() -> HTTPOperation<MapGetEventsRequest>.HTTPProperties {
-        .init(
-            url: APIs.Map.getEvents.url(),
-            httpMethod: .get,
-            data: self
-        )
+    enum CodingKeys: String, CodingKey {
+        case name, description, latitude, longitude
+        case categoryId = "category_id"
+        case startsAt = "starts_at"
+        case endsAt = "ends_at"
     }
 }
-
