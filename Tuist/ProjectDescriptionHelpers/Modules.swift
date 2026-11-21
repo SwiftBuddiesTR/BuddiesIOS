@@ -31,6 +31,9 @@ public let loginModule = TargetDependency.project(target: "Login",
 public let feedModule = TargetDependency.project(target: "Feed",
                                                path: .relativeToRoot("Modules/FeedModule"))
 
+public let learnModule = TargetDependency.project(target: "Learn",
+                                                path: .relativeToRoot("Modules/LearnModule"))
+
 public let mapModule = TargetDependency.project(target: "Map",
                                               path: .relativeToRoot("Modules/MapModule"))
 
@@ -49,11 +52,13 @@ public enum Module: String, CaseIterable {
     case onboarding
     case login
     case feed
+    case learn
     case map
     case profile
     case contributors
     case buddiesNetwork = "BuddiesNetwork"
     case supabase = "Supabase"
+    case markdownUI = "MarkdownUI"
 
     public var targetDependency: TargetDependency {
         switch self {
@@ -73,6 +78,8 @@ public enum Module: String, CaseIterable {
             return loginModule
         case .feed:
             return feedModule
+        case .learn:
+            return learnModule
         case .map:
             return mapModule
         case .profile:
@@ -81,7 +88,7 @@ public enum Module: String, CaseIterable {
             return contributorsModule
         case .buddiesNetwork:
             return .external(name: self.rawValue)
-        case .supabase:
+        case .supabase, .markdownUI:
             return .package(product: self.rawValue)
         }
     }
@@ -93,6 +100,8 @@ public enum Module: String, CaseIterable {
         switch self {
         case .supabase:
             return .remote(url: "https://github.com/supabase/supabase-swift.git", requirement: .upToNextMajor(from: "2.55.0"))
+        case .markdownUI:
+            return .remote(url: "https://github.com/gonzalezreal/swift-markdown-ui.git", requirement: .upToNextMajor(from: "2.4.1"))
         default:
             return nil
         }

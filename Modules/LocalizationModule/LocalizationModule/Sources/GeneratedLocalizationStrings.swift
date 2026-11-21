@@ -224,4 +224,42 @@ public enum L {
     @LocalizedString(key: "event.delete") public static var event_delete: Text
     /// Organized by %@
     @LocalizedString(key: "event.organizer") public static var event_organizer: Text
+    /// Learn
+    @LocalizedString(key: "tab.learn") public static var tab_learn: Text
+    /// Learn
+    @LocalizedString(key: "learn.title") public static var learn_title: Text
+    /// Search modules
+    @LocalizedString(key: "learn.search.prompt") public static var learn_search_prompt: Text
+    /// No modules yet
+    @LocalizedString(key: "learn.empty.title") public static var learn_empty_title: Text
+    /// Be the first to share what you know.
+    @LocalizedString(key: "learn.empty.message") public static var learn_empty_message: Text
+    /// Couldn't load modules
+    @LocalizedString(key: "learn.error.title") public static var learn_error_title: Text
+    /// Teach something
+    @LocalizedString(key: "learn.contribute.title") public static var learn_contribute_title: Text
+    /// Modules are written by the community. Open a pull request to add yours.
+    @LocalizedString(key: "learn.contribute.message") public static var learn_contribute_message: Text
+    /// All Levels
+    @LocalizedString(key: "learn.level.all") public static var learn_level_all: Text
+    /// Beginner
+    @LocalizedString(key: "learn.level.beginner") public static var learn_level_beginner: Text
+    /// Intermediate
+    @LocalizedString(key: "learn.level.intermediate") public static var learn_level_intermediate: Text
+    /// Advanced
+    @LocalizedString(key: "learn.level.advanced") public static var learn_level_advanced: Text
+    /// %d min
+    @LocalizedString(key: "learn.minutes") public static var learn_minutes: Text
+    /// Lessons
+    @LocalizedString(key: "learn.lessons.header") public static var learn_lessons_header: Text
+    /// Written by
+    @LocalizedString(key: "learn.authors.header") public static var learn_authors_header: Text
+    /// View on GitHub
+    @LocalizedString(key: "learn.view.on.github") public static var learn_view_on_github: Text
+    /// Suggest an Edit
+    @LocalizedString(key: "learn.suggest.edit") public static var learn_suggest_edit: Text
+    /// Next Lesson
+    @LocalizedString(key: "learn.next.lesson") public static var learn_next_lesson: Text
+    /// Level
+    @LocalizedString(key: "learn.filter.level") public static var learn_filter_level: Text
 }

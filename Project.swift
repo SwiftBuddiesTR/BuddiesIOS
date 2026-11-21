@@ -4,7 +4,7 @@ import ProjectDescriptionHelpers
 
 let project = Project(
     name: "Buddies",
-    packages: [Module.supabase].compactMap(\.package),
+    packages: [Module.supabase, Module.markdownUI].compactMap(\.package),
     targets: [
         .target(
             name: "SwiftBuddiesIOS",
@@ -44,7 +44,7 @@ let project = Project(
                 Module.account.targetDependency,
                 Module.login.targetDependency,
                 Module.onboarding.targetDependency,
-                Module.feed.targetDependency,
+                Module.learn.targetDependency,
                 Module.map.targetDependency,
                 Module.profile.targetDependency,
                 Module.contributors.targetDependency,
@@ -53,6 +53,7 @@ let project = Project(
                 Module.network.targetDependency,
                 // Link native SwiftPM products once, in the app; the modules are static libraries.
                 Module.supabase.targetDependency,
+                Module.markdownUI.targetDependency,
             ]
         ),
         Module.localicationCodegen,
