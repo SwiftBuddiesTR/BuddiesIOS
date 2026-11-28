@@ -18,10 +18,10 @@ final class LearnViewModel: ObservableObject {
     @Published var searchText = ""
     @Published var level: LearningModule.Level?
 
-    private let service: LearnService
+    private let service: any LearnServicing
     private var hasLoaded = false
 
-    init(service: LearnService = LearnService()) {
+    init(service: any LearnServicing = LearnService()) {
         self.service = service
     }
 

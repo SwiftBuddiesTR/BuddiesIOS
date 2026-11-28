@@ -15,5 +15,6 @@ let project = Project.module(
         .network,
         .supabase,
         .markdownUI
-    ]
+    ],
+    hasTests: true
 )

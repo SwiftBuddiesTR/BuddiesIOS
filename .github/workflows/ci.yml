@@ -36,7 +36,7 @@ jobs:
 
       - name: Run module tests
         run: |
-          for scheme in Contributors; do
+          for scheme in Contributors Learn; do
             xcodebuild test -quiet \
               -workspace Buddies.xcworkspace \
               -scheme "$scheme" \

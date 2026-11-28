@@ -7,8 +7,15 @@ import Foundation
 import Supabase
 import Network
 
+/// Where the Learn screens read content from. Lets tests and previews avoid Supabase.
+protocol LearnServicing {
+    func modules() async throws -> [LearningModule]
+    func lessons(in moduleSlug: String) async throws -> [LessonSummary]
+    func lesson(_ summary: LessonSummary) async throws -> Lesson
+}
+
 /// Reads learning content that the content-sync Edge Function keeps in sync with `content/` on GitHub.
-struct LearnService {
+struct LearnService: LearnServicing {
     private let client: SupabaseClient
 
     init(client: SupabaseClient = SupabaseProvider.client) {

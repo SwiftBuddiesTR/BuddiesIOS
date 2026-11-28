@@ -13,9 +13,9 @@ final class ModuleDetailViewModel: ObservableObject {
     @Published private(set) var failed = false
 
     private let module: LearningModule
-    private let service: LearnService
+    private let service: any LearnServicing
 
-    init(module: LearningModule, service: LearnService = LearnService()) {
+    init(module: LearningModule, service: any LearnServicing = LearnService()) {
         self.module = module
         self.service = service
     }
