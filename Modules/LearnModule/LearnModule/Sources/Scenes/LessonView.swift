@@ -35,6 +35,7 @@ struct LessonView: View {
     let lessons: [LessonSummary]
     let current: LessonSummary
     @StateObject private var viewModel: LessonViewModel
+    @ObservedObject private var progress = LearnProgress.shared
 
     init(lessons: [LessonSummary], current: LessonSummary) {
         self.lessons = lessons
@@ -51,12 +52,16 @@ struct LessonView: View {
         Group {
             if let lesson = viewModel.lesson {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
+                    // Lazy so the end marker only appears once the reader scrolls to it.
+                    LazyVStack(alignment: .leading, spacing: 24) {
                         Text(lesson.title)
                             .font(.largeTitle.bold())
                         Markdown(lesson.bodyMarkdown)
                             .markdownTheme(.gitHub)
                             .textSelection(.enabled)
+                        Color.clear
+                            .frame(height: 1)
+                            .onAppear { progress.markCompleted(current) }
                         if let next {
                             NavigationLink(value: next) {
                                 HStack {

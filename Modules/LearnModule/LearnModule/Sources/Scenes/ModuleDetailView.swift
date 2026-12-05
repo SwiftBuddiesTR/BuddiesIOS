@@ -35,6 +35,7 @@ final class ModuleDetailViewModel: ObservableObject {
 struct ModuleDetailView: View {
     let module: LearningModule
     @StateObject private var viewModel: ModuleDetailViewModel
+    @ObservedObject private var progress = LearnProgress.shared
 
     init(module: LearningModule) {
         self.module = module
@@ -108,7 +109,11 @@ struct ModuleDetailView: View {
             }
             HStack {
                 LevelBadge(level: module.level)
-                ModuleStats(lessonCount: module.lessonCount, minutes: module.estimatedMinutes)
+                ModuleStats(
+                    lessonCount: module.lessonCount,
+                    minutes: module.estimatedMinutes,
+                    completed: progress.completedCount(in: module)
+                )
             }
             if !module.tags.isEmpty {
                 Text(module.tags.map { "#\($0)" }.joined(separator: " "))
@@ -121,10 +126,18 @@ struct ModuleDetailView: View {
 
     private func lessonRow(_ lesson: LessonSummary) -> some View {
         HStack(spacing: 12) {
-            Text("\(lesson.position)")
-                .font(.subheadline.monospacedDigit().weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 24)
+            Group {
+                if progress.isCompleted(lesson) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .accessibilityLabel(L.$learn_lesson_completed.localized)
+                } else {
+                    Text("\(lesson.position)")
+                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(lesson.title)
                 ModuleStats(lessonCount: nil, minutes: lesson.estimatedMinutes)

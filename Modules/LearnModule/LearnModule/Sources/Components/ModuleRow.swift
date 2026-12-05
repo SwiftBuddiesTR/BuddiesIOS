@@ -7,6 +7,7 @@ import SwiftUI
 
 struct ModuleRow: View {
     let module: LearningModule
+    @ObservedObject private var progress = LearnProgress.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -22,7 +23,11 @@ struct ModuleRow: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
-            ModuleStats(lessonCount: module.lessonCount, minutes: module.estimatedMinutes)
+            ModuleStats(
+                lessonCount: module.lessonCount,
+                minutes: module.estimatedMinutes,
+                completed: progress.completedCount(in: module)
+            )
         }
         .padding(.vertical, 4)
     }
