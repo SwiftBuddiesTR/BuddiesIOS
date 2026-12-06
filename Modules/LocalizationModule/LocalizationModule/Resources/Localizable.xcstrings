@@ -2057,6 +2057,23 @@
           }
         }
       }
+    },
+    "event.directions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Directions"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yol Tarifi Al"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

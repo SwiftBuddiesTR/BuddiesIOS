@@ -168,18 +168,46 @@ extension EventDetailsView {
         }
     }
     
+    private var coordinate: CLLocationCoordinate2D {
+        CLLocationCoordinate2D(latitude: event.latitude, longitude: event.longitude)
+    }
+    
     private var mapLocation: some View {
-        VStack {
-            Map(coordinateRegion: .constant(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: event.latitude, longitude: event.longitude), span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01))), annotationItems: [event]) { event in
-                MapAnnotation(coordinate: CLLocationCoordinate2D(latitude: event.latitude, longitude: event.longitude)) {
+        VStack(spacing: 16) {
+            Map(initialPosition: .region(MKCoordinateRegion(
+                center: coordinate,
+                span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+            ))) {
+                Annotation(event.name, coordinate: coordinate) {
                     AnnotationView(color: Color(hex: event.category.color))
                         .shadow(radius: 10)
                 }
+                .annotationTitles(.hidden)
             }
             .allowsHitTesting(false)
             .aspectRatio(1, contentMode: .fit)
             .cornerRadius(30)
+            .accessibilityHidden(true)
+            
+            if let directionsURL {
+                Link(destination: directionsURL) {
+                    Label(L.$event_directions.localized, systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+            }
         }
+    }
+    
+    /// Opens Apple Maps with directions to the event.
+    private var directionsURL: URL? {
+        var components = URLComponents(string: "https://maps.apple.com/")
+        components?.queryItems = [
+            URLQueryItem(name: "daddr", value: "\(event.latitude),\(event.longitude)"),
+            URLQueryItem(name: "q", value: event.name)
+        ]
+        return components?.url
     }
     
     private func createAlert() -> Alert {

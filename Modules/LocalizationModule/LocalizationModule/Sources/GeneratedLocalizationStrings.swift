@@ -264,4 +264,6 @@ public enum L {
     @LocalizedString(key: "learn.filter.level") public static var learn_filter_level: Text
     /// Completed
     @LocalizedString(key: "learn.lesson.completed") public static var learn_lesson_completed: Text
+    /// Get Directions
+    @LocalizedString(key: "event.directions") public static var event_directions: Text
 }
