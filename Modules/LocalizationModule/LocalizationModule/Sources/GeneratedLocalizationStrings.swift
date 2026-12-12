@@ -266,4 +266,6 @@ public enum L {
     @LocalizedString(key: "learn.lesson.completed") public static var learn_lesson_completed: Text
     /// Get Directions
     @LocalizedString(key: "event.directions") public static var event_directions: Text
+    /// Add to Calendar
+    @LocalizedString(key: "event.add.to.calendar") public static var event_add_to_calendar: Text
 }

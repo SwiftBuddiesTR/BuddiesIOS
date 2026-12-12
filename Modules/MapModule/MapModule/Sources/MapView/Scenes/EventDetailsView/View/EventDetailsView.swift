@@ -23,6 +23,7 @@ struct EventDetailsView: View {
     @State private var showDeleteConfirmation = false
     @State private var showReportSent = false
     @State private var showError = false
+    @State private var showAddToCalendar = false
     
     private var isOwner: Bool {
         account.userID?.uuidString.lowercased() == event.ownerId.lowercased()
@@ -55,6 +56,10 @@ struct EventDetailsView: View {
         }
         .sheet(isPresented: $showSignIn) {
             AuthenticationView()
+        }
+        .sheet(isPresented: $showAddToCalendar) {
+            AddToCalendarView(event: event)
+                .ignoresSafeArea()
         }
         .confirmationDialog(L.$event_block_organizer.localized, isPresented: $showBlockConfirmation, titleVisibility: .visible) {
             Button(L.$event_block_organizer.localized, role: .destructive) {
@@ -120,6 +125,16 @@ extension EventDetailsView {
             
             Text(event.startDate.formatted(date: .abbreviated, time: .shortened))
             Text(event.dueDate.formatted(date: .abbreviated, time: .shortened))
+            
+            if event.dueDate > .now {
+                Button {
+                    showAddToCalendar = true
+                } label: {
+                    Label(L.$event_add_to_calendar.localized, systemImage: "calendar.badge.plus")
+                }
+                .buttonStyle(.bordered)
+                .padding(.top, 4)
+            }
         }
     }
     

@@ -2074,6 +2074,23 @@
           }
         }
       }
+    },
+    "event.add.to.calendar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Calendar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvime Ekle"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
