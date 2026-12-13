@@ -3,6 +3,7 @@
   "version": 1,
   "modules": [
     "contributing-a-module",
-    "swift-optionals"
+    "swift-optionals",
+    "swiftui-state"
   ]
 }
