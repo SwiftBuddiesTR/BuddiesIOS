@@ -34,9 +34,10 @@ class MapViewModel: ObservableObject {
     @Published var showExplanationText: Bool = true
     @Published var showAlert: Bool = false
     
+    /// Most meetups happen in Istanbul, so start there until the user's location (or an event) moves the map.
     @Published var region: MKCoordinateRegion = MKCoordinateRegion(
-        center: CLLocationCoordinate2D(latitude: 40, longitude: 40),
-        span: MKCoordinateSpan(latitudeDelta: 0.1, longitudeDelta: 0.1)
+        center: CLLocationCoordinate2D(latitude: 41.0082, longitude: 28.9784),
+        span: MKCoordinateSpan(latitudeDelta: 0.2, longitudeDelta: 0.2)
     )
     
     @Published var categories: Categories
