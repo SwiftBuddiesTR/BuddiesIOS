@@ -1,0 +1,9 @@
+{
+  "$schema": "./schema/manifest.schema.json",
+  "version": 1,
+  "modules": [
+    "contributing-a-module",
+    "swift-optionals",
+    "swiftui-state"
+  ]
+}

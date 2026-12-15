@@ -54,8 +54,8 @@ struct LocationSelectionView: View {
             category: .mock,
             name: "name",
             description: "about",
-            startDate: "start",
-            dueDate: "due",
+            startDate: .now,
+            dueDate: .now,
             latitude: 0.00,
             longitude: 0.00
         )

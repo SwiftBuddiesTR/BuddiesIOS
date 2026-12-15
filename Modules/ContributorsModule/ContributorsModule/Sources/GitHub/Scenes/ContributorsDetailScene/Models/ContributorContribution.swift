@@ -139,6 +139,11 @@ struct ContributorContribution: Identifiable, Codable, Hashable {
     var description: String {
         payload.description ?? "Contributed to \(repo.name)"
     }
+
+    /// GitHub sends ISO 8601 timestamps such as `2025-03-02T18:13:30Z`.
+    var createdDate: Date? {
+        createdAt.flatMap { try? Date($0, strategy: .iso8601) }
+    }
     
     enum CodingKeys: String, CodingKey {
         case id, type, repo, payload

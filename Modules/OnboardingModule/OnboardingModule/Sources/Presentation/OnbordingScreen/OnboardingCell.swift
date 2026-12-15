@@ -25,13 +25,16 @@ struct OnboardingCell: View {
                     .padding(.horizontal)
                     .aspectRatio(contentMode: .fit)
             }
+            .accessibilityHidden(true)
             Text(model.title)
-                .font(.system(size: 30,weight: .bold))
+                .font(.title.bold())
                 .multilineTextAlignment(.center)
                 .padding(.bottom,10)
+                .accessibilityAddTraits(.isHeader)
             Text(model.description)
                 .multilineTextAlignment(.center)
-            Spacer()
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity,maxHeight: .infinity)
         .ignoresSafeArea(edges: .bottom)

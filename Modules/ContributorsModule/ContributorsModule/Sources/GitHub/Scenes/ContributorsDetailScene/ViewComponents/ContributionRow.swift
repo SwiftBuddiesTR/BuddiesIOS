@@ -29,9 +29,11 @@ struct ContributionRow: View {
                             .lineLimit(1)
                     }
                     
-                    Text(contribution.createdAt ?? "")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                    if let date = contribution.createdDate {
+                        Text(date, format: .relative(presentation: .named))
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                 }
                 
                 Spacer(minLength: 0)
@@ -43,11 +45,13 @@ struct ContributionRow: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.gray.opacity(0.1))
         )
+        .accessibilityElement(children: .combine)
     }
     
     private var eventIcon: some View {
         Image(systemName: iconName)
             .foregroundColor(iconColor)
+            .accessibilityHidden(true)
     }
     
     private var iconName: String {

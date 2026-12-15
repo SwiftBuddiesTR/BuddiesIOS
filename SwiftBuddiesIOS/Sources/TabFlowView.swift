@@ -1,12 +1,12 @@
 import SwiftUI
-import Feed
+import Learn
 import Map
 import Contributors
 import Profile
 import Localization
 
 enum AppTab: Int, Identifiable {
-    case feed = 0
+    case learn = 0
     case map
     case profile
     case contributors
@@ -15,16 +15,16 @@ enum AppTab: Int, Identifiable {
 }
 
 struct TabFlowView: View {
-    @State var selectedTab: AppTab = .feed
+    @State var selectedTab: AppTab = .learn
     
     var body: some View {
         TabView(selection: $selectedTab) {
-            FeedView()
+            LearnView()
                 .tabItem {
-                    Image(systemName: "list.bullet")
-                    L.tab_feed
+                    Image(systemName: "book")
+                    L.tab_learn
                 }
-                .tag(AppTab.feed)
+                .tag(AppTab.learn)
             
             MapView()
                 .tabItem {

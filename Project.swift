@@ -4,6 +4,7 @@ import ProjectDescriptionHelpers
 
 let project = Project(
     name: "Buddies",
+    packages: [Module.supabase, Module.markdownUI].compactMap(\.package),
     targets: [
         .target(
             name: "SwiftBuddiesIOS",
@@ -17,12 +18,15 @@ let project = Project(
                     "CFBundleVersion": "1",
                     "UIMainStoryboardFile": "",
                     "UILaunchStoryboardName": "LaunchScreen",
-                    "CLIENT_ID": "1015261010783-dq3s025o2j6pcj81ped6nqpbiv5m1fvr.apps.googleusercontent.com",
-                    "REVERSED_CLIENT_ID": "com.googleusercontent.apps.1015261010783-dq3s025o2j6pcj81ped6nqpbiv5m1fvr",
+                    // Public values: the publishable key only grants what row-level security allows.
+                    "SUPABASE_URL": "https://hhtqatpehtpqobjlrgst.supabase.co",
+                    "SUPABASE_PUBLISHABLE_KEY": "",
+                    // Turn on after configuring the Google provider in Supabase (see supabase/README.md).
+                    "SUPABASE_GOOGLE_ENABLED": false,
                     "NSLocationWhenInUseUsageDescription": "Your location is needed to provide location-based features.",
                     "NSCameraUsageDescription": "Camera is needed to take photos.",
                     "CFBundleURLTypes": [
-                        ["CFBundleURLSchemes": ["com.googleusercontent.apps.1015261010783-dq3s025o2j6pcj81ped6nqpbiv5m1fvr"]]
+                        ["CFBundleURLSchemes": ["swiftbuddies"]]
                     ],
                     "ITSAppUsesNonExemptEncryption": false
                 ]
@@ -31,24 +35,25 @@ let project = Project(
             resources: ["SwiftBuddiesIOS/Resources/**"],
             entitlements: .dictionary(
                 [
-                    "com.apple.developer.applesignin" : ["Default"],
-                    "com.apple.developer.authentication-services.autofill-credential-provider": true
+                    "com.apple.developer.applesignin" : ["Default"]
                 ]
             ),
             dependencies: [
-                Module.googleSignIn.targetDependency,
                 Module.buddiesNetwork.targetDependency,
                 Module.design.targetDependency,
-                Module.auth.targetDependency,
+                Module.account.targetDependency,
                 Module.login.targetDependency,
                 Module.onboarding.targetDependency,
-                Module.feed.targetDependency,
+                Module.learn.targetDependency,
                 Module.map.targetDependency,
                 Module.profile.targetDependency,
                 Module.contributors.targetDependency,
                 Module.localization.targetDependency,
                 Module.core.targetDependency,
                 Module.network.targetDependency,
+                // Link native SwiftPM products once, in the app; the modules are static libraries.
+                Module.supabase.targetDependency,
+                Module.markdownUI.targetDependency,
             ]
         ),
         Module.localicationCodegen,

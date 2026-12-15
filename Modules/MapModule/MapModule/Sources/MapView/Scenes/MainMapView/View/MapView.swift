@@ -2,12 +2,16 @@ import SwiftUI
 import MapKit
 import Design
 import Localization
+import Account
+import Login
 
 public struct MapView: View {
     
     @StateObject var vm = MapViewModel()
     @StateObject var coordinator = MapNavigationCoordinator()
+    @ObservedObject private var account = AccountService.shared
     @State private var hasAppeared = false
+    @State private var showSignIn = false
     
     public init() {}
     
@@ -98,6 +102,9 @@ public struct MapView: View {
         }
         .environmentObject(vm)
         .environmentObject(coordinator)
+        .sheet(isPresented: $showSignIn) {
+            AuthenticationView()
+        }
     }
     
     private func createAlert(text: String? = nil) -> Alert {
@@ -248,7 +255,11 @@ extension MapView {
     
     private var createEventButton: some View {
         Button(action: {
-            coordinator.navigate(to: .newEventView)
+            if account.isSignedIn {
+                coordinator.navigate(to: .newEventView)
+            } else {
+                showSignIn = true
+            }
         }) {
             Image(systemName: "plus")
                 .foregroundColor(.white)

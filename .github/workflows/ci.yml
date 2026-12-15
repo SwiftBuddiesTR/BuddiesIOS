@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+    paths-ignore: ["content/**", "**/*.md"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Tuist
+        uses: jdx/mise-action@v2
+
+      - name: Generate workspace
+        run: |
+          tuist install
+          tuist generate --no-open
+
+      - name: Build app
+        run: |
+          xcodebuild build -quiet \
+            -workspace Buddies.xcworkspace \
+            -scheme SwiftBuddiesIOS \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Run module tests
+        run: |
+          for scheme in Contributors Learn; do
+            xcodebuild test -quiet \
+              -workspace Buddies.xcworkspace \
+              -scheme "$scheme" \
+              -destination 'platform=iOS Simulator,name=iPhone 17' \
+              CODE_SIGNING_ALLOWED=NO
+          done

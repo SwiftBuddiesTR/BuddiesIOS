@@ -1,23 +1,37 @@
 import Foundation
-import Combine
-import Auth
-import Network
-import BuddiesNetwork
+import Account
 
 @MainActor
-final public class AuthenticationViewModel: ObservableObject {
-    private let apiClient: BuddiesClient
-    private var authManager: AuthWithSSOProtocol
-//    @Dependency(\.authManager) var authManager
-     
-    public init() {
-        self.authManager = AuthenticationManager(authService: .shared)
-        self.apiClient = .shared
+final class AuthenticationViewModel: ObservableObject {
+    @Published private(set) var isSigningIn = false
+    @Published var showError = false
+
+    private let account: AccountService
+
+    init(account: AccountService? = nil) {
+        self.account = account ?? .shared
     }
-    
-    func signIn(provider: AuthProviderOption) throws {
-        Task {
-            try await authManager.signIn(provider: provider)
+
+    var isGoogleSignInEnabled: Bool { account.isGoogleSignInEnabled }
+
+    func signInWithApple() async {
+        await signIn { try await self.account.signInWithApple() }
+    }
+
+    func signInWithGoogle() async {
+        await signIn { try await self.account.signInWithGoogle() }
+    }
+
+    private func signIn(_ operation: () async throws -> Void) async {
+        isSigningIn = true
+        defer { isSigningIn = false }
+        do {
+            try await operation()
+        } catch {
+            if !AccountService.isCancellation(error) {
+                debugPrint(error)
+                showError = true
+            }
         }
     }
 }

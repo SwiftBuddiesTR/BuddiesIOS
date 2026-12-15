@@ -12,8 +12,7 @@ import ProjectDescriptionHelpers
 let project = Project.module(
     name: "Core",
     dependencies: [
-        .auth,
-        .network,
-        .googleSignIn
+        .account,
+        .network
     ]
 ) 

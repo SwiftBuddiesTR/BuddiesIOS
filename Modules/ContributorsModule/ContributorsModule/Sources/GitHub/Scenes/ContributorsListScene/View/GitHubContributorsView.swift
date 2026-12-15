@@ -19,9 +19,9 @@ public struct GitHubContributorsView: View {
     
     public var body: some View {
         Group {
-            if viewModel.isLoading {
+            if viewModel.isLoading && viewModel.contributors.isEmpty {
                 ProgressView()
-            } else if let error = viewModel.error {
+            } else if let error = viewModel.error, viewModel.contributors.isEmpty {
                 VStack {
                     L.contributors_error_loading
                         .foregroundColor(.red)
@@ -36,9 +36,18 @@ public struct GitHubContributorsView: View {
                     .buttonStyle(.bordered)
                 }
             } else {
-                List(viewModel.contributors) { contributor in
+                List(viewModel.visibleContributors) { contributor in
                     ContributorRow(contributor: contributor)
                 }
+                .overlay {
+                    if viewModel.visibleContributors.isEmpty && !viewModel.searchText.isEmpty {
+                        ContentUnavailableView.search(text: viewModel.searchText)
+                    }
+                }
+                .refreshable {
+                    await viewModel.fetchContributors()
+                }
+                .searchable(text: $viewModel.searchText, prompt: L.$contributors_search_prompt.localized)
             }
         }
         .navigationTitle(L.$contributors_github_title.localized)

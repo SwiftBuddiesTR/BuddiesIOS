@@ -41,7 +41,7 @@ struct GitHubContributorsFlow: View {
                 .navigationDestination(for: GitHubContributorsCoordinator.ContributorRoute.self) { route in
                     switch route {
                     case .detail(let contributor):
-                        ContributorDetailView(contributor: contributor)
+                        module.makeDetailView(for: contributor)
                             .environmentObject(coordinator)
                     }
                 }

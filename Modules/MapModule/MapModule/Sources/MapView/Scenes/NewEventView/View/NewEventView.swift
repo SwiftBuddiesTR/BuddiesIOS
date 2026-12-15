@@ -6,13 +6,11 @@
 //
 
 import SwiftUI
-import SwiftData
 import Localization
 
 struct NewEventView: View {
 
     @Environment(\.presentationMode) var presentationMode
-    @Environment(\.modelContext) private var context
     
     @EnvironmentObject var coordinator: MapNavigationCoordinator
     @EnvironmentObject var mapVM: MapViewModel
@@ -119,7 +117,7 @@ extension NewEventView {
     
     private var datePickers: some View {
         VStack(spacing: 20) {
-            DatePicker(L.$datepicker_start_date.localized, selection: $vm.startDate, displayedComponents: [.date])
+            DatePicker(L.$datepicker_start_date.localized, selection: $vm.startDate, displayedComponents: [.date, .hourAndMinute])
                 .font(.headline)
                 .padding()
                 .frame(maxWidth: .infinity)
@@ -134,7 +132,7 @@ extension NewEventView {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .padding(.horizontal)
             
-            DatePicker(L.$datepicker_due_date.localized, selection: $vm.dueDate, in: vm.startDate..., displayedComponents: [.date])
+            DatePicker(L.$datepicker_due_date.localized, selection: $vm.dueDate, in: vm.startDate..., displayedComponents: [.date, .hourAndMinute])
                 .font(.headline)
                 .padding()
                 .frame(maxWidth: .infinity)
@@ -158,8 +156,8 @@ extension NewEventView {
                     category: selection,
                     name: vm.nameText,
                     description: vm.descriptionText,
-                    startDate: vm.startDate.toISOString(),
-                    dueDate: vm.dueDate.toISOString(),
+                    startDate: vm.startDate,
+                    dueDate: vm.dueDate,
                     latitude: nil,
                     longitude: nil
                 )

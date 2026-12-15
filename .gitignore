@@ -69,3 +69,8 @@ Derived/
 ### Tuist managed dependencies ###
 Tuist/.build
 .package.resolved
+
+### Supabase ###
+supabase/.branches
+supabase/.temp
+supabase/.env

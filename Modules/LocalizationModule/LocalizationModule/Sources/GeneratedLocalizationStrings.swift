@@ -172,4 +172,100 @@ public enum L {
     @LocalizedString(key: "contributors.open.in.github") public static var contributors_open_in_github: Text
     /// Topluluğumuz hem yeni başlayanlar hem de deneyimli geliştiriciler için açık bir platform. Bizim için öğrenmek ve ortak ilgi alanlarına sahip insanlarla zaman geçirmek çok değerli. Arada mentorluk da yapıyoruz, yani tecrübelerimizi paylaşmak ve birbirimize destek olmak da önceliklerimizden biri.
     @LocalizedString(key: "about.paragraph3") public static var about_paragraph3: Text
+    /// Contributions
+    @LocalizedString(key: "contributors.stat.contributions") public static var contributors_stat_contributions: Text
+    /// Repos
+    @LocalizedString(key: "contributors.stat.repos") public static var contributors_stat_repos: Text
+    /// Search contributors
+    @LocalizedString(key: "contributors.search.prompt") public static var contributors_search_prompt: Text
+    /// Sign in to Buddies
+    @LocalizedString(key: "signin.title") public static var signin_title: Text
+    /// Browsing is open to everyone. Sign in to create events and set up your profile.
+    @LocalizedString(key: "signin.message") public static var signin_message: Text
+    /// Sign-in failed. Please try again.
+    @LocalizedString(key: "signin.error") public static var signin_error: Text
+    /// Sign In
+    @LocalizedString(key: "button.sign.in") public static var button_sign_in: Text
+    /// Close
+    @LocalizedString(key: "button.close") public static var button_close: Text
+    /// Sign Out
+    @LocalizedString(key: "settings.sign.out") public static var settings_sign_out: Text
+    /// Delete Account
+    @LocalizedString(key: "settings.delete.account") public static var settings_delete_account: Text
+    /// Delete your account?
+    @LocalizedString(key: "settings.delete.account.confirm.title") public static var settings_delete_account_confirm_title: Text
+    /// This permanently deletes your profile and the events you created. This can't be undone.
+    @LocalizedString(key: "settings.delete.account.confirm.message") public static var settings_delete_account_confirm_message: Text
+    /// Contact Us
+    @LocalizedString(key: "settings.contact") public static var settings_contact: Text
+    /// You're browsing as a guest
+    @LocalizedString(key: "profile.guest.title") public static var profile_guest_title: Text
+    /// Name
+    @LocalizedString(key: "profile.field.full.name") public static var profile_field_full_name: Text
+    /// Profile saved.
+    @LocalizedString(key: "profile.save.success") public static var profile_save_success: Text
+    /// Couldn't save. Usernames are 3–30 letters, numbers, dots, dashes or underscores, and must be unique. Links must start with https://.
+    @LocalizedString(key: "profile.save.failed") public static var profile_save_failed: Text
+    /// Report Event
+    @LocalizedString(key: "event.report") public static var event_report: Text
+    /// Spam
+    @LocalizedString(key: "event.report.reason.spam") public static var event_report_reason_spam: Text
+    /// Inappropriate
+    @LocalizedString(key: "event.report.reason.inappropriate") public static var event_report_reason_inappropriate: Text
+    /// Misleading
+    @LocalizedString(key: "event.report.reason.misleading") public static var event_report_reason_misleading: Text
+    /// Thanks. We'll review this event.
+    @LocalizedString(key: "event.report.sent") public static var event_report_sent: Text
+    /// Block Organizer
+    @LocalizedString(key: "event.block.organizer") public static var event_block_organizer: Text
+    /// You won't see events from this person anymore.
+    @LocalizedString(key: "event.block.confirm") public static var event_block_confirm: Text
+    /// Delete Event
+    @LocalizedString(key: "event.delete") public static var event_delete: Text
+    /// Organized by %@
+    @LocalizedString(key: "event.organizer") public static var event_organizer: Text
+    /// Learn
+    @LocalizedString(key: "tab.learn") public static var tab_learn: Text
+    /// Learn
+    @LocalizedString(key: "learn.title") public static var learn_title: Text
+    /// Search modules
+    @LocalizedString(key: "learn.search.prompt") public static var learn_search_prompt: Text
+    /// No modules yet
+    @LocalizedString(key: "learn.empty.title") public static var learn_empty_title: Text
+    /// Be the first to share what you know.
+    @LocalizedString(key: "learn.empty.message") public static var learn_empty_message: Text
+    /// Couldn't load modules
+    @LocalizedString(key: "learn.error.title") public static var learn_error_title: Text
+    /// Teach something
+    @LocalizedString(key: "learn.contribute.title") public static var learn_contribute_title: Text
+    /// Modules are written by the community. Open a pull request to add yours.
+    @LocalizedString(key: "learn.contribute.message") public static var learn_contribute_message: Text
+    /// All Levels
+    @LocalizedString(key: "learn.level.all") public static var learn_level_all: Text
+    /// Beginner
+    @LocalizedString(key: "learn.level.beginner") public static var learn_level_beginner: Text
+    /// Intermediate
+    @LocalizedString(key: "learn.level.intermediate") public static var learn_level_intermediate: Text
+    /// Advanced
+    @LocalizedString(key: "learn.level.advanced") public static var learn_level_advanced: Text
+    /// %d min
+    @LocalizedString(key: "learn.minutes") public static var learn_minutes: Text
+    /// Lessons
+    @LocalizedString(key: "learn.lessons.header") public static var learn_lessons_header: Text
+    /// Written by
+    @LocalizedString(key: "learn.authors.header") public static var learn_authors_header: Text
+    /// View on GitHub
+    @LocalizedString(key: "learn.view.on.github") public static var learn_view_on_github: Text
+    /// Suggest an Edit
+    @LocalizedString(key: "learn.suggest.edit") public static var learn_suggest_edit: Text
+    /// Next Lesson
+    @LocalizedString(key: "learn.next.lesson") public static var learn_next_lesson: Text
+    /// Level
+    @LocalizedString(key: "learn.filter.level") public static var learn_filter_level: Text
+    /// Completed
+    @LocalizedString(key: "learn.lesson.completed") public static var learn_lesson_completed: Text
+    /// Get Directions
+    @LocalizedString(key: "event.directions") public static var event_directions: Text
+    /// Add to Calendar
+    @LocalizedString(key: "event.add.to.calendar") public static var event_add_to_calendar: Text
 }

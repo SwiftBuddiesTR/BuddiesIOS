@@ -67,7 +67,8 @@ final public class BuddiesClient {
         cachePolicy: CachePolicy = .fetchIgnoringCacheData,
         dispatchQueue: DispatchQueue = .main
     ) async throws -> Request.Data {
-        try await apiClient.perform(request, cachePolicy: cachePolicy, dispatchQueue: dispatchQueue)
+        assert(cachePolicy == .fetchIgnoringCacheData || cachePolicy == .fetchIgnoringCacheCompletely)
+        return try await apiClient.perform(request, cachePolicy: cachePolicy, dispatchQueue: dispatchQueue)
     }
 }
 

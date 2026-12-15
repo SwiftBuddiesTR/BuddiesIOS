@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/module.schema.json",
+  "title": "Swift Optionals",
+  "summary": "What optionals are, why Swift has them, and every way to safely get a value out.",
+  "level": "beginner",
+  "tags": ["swift", "basics"],
+  "authors": [{ "name": "SwiftBuddies", "github": "SwiftBuddiesTR" }],
+  "lessons": [
+    { "slug": "what-is-an-optional", "file": "01-what-is-an-optional.md" },
+    { "slug": "unwrapping", "file": "02-unwrapping.md" }
+  ]
+}

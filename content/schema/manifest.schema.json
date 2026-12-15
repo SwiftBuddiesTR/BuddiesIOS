@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Buddies content manifest",
+  "description": "Lists the modules shown in the app's Learn tab, in display order.",
+  "type": "object",
+  "required": ["version", "modules"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+      "description": "Folder names under content/modules/."
+    }
+  },
+  "additionalProperties": false
+}

@@ -69,12 +69,14 @@ Welcome to the official iOS app for the Buddies Community! This project is a com
 <a name="Features"></a> 
 ## Features
 
-Currently, the app contains four main tabs:
+The app has four tabs. Browsing needs no account; signing in (Apple or Google) is only required to create events and edit your profile.
 
-- Feed: An interactive platform where members can share photos, experiences, and messaging.
-- Map: Shows location of upcoming meetups and suggests nearby places ideal for work, refreshments, or casual gatherings.
-- About: A detailed section providing in-depth insight into our community.
-- Contributors: A nod to individuals who've contributed selflessly to the project, serving as a portfolio showcase.
+- Learn: Community-written learning modules. Anyone can add one with a pull request; see [`content/`](content) and the "Contributing a Module" module in the app.
+- Map: Upcoming meetups, study sessions and places to work. Signed-in members can create events, and report or block others.
+- Contributors: A nod to individuals who've contributed to the project, serving as a portfolio showcase.
+- Profile: Your public profile, settings, and the About section.
+
+The backend is a single Supabase project: see [`supabase/README.md`](supabase/README.md).
 
 <a name="Roadmap"></a> 
 ## Roadmap

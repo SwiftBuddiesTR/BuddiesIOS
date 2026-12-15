@@ -6,50 +6,29 @@
 //
 
 import Foundation
-import Network
-import BuddiesNetwork
+import Account
 
+@MainActor
 final class BuddiesProfileViewModel: ObservableObject {
     
-    @Published private(set) var profileInfos: UserInfosResponse?
-    private let apiClient: BuddiesClient!
+    @Published private(set) var profile: Profile?
+    private let service: ProfileService
+    private let account: AccountService
     
-    init(client: BuddiesClient = .shared) {
-        self.apiClient = client
+    init(service: ProfileService = ProfileService(), account: AccountService? = nil) {
+        self.service = service
+        self.account = account ?? .shared
     }
     
-    @MainActor
-    func getProfileInfos() async {
-        profileInfos = await fetchProfileInfos()
-    }
-    
-    func fetchProfileInfos() async -> UserInfosResponse? {
-        let request = GetUserInfosRequest()
-        
+    func getProfile() async {
+        guard let userID = account.userID else {
+            profile = nil
+            return
+        }
         do {
-            var latestData: UserInfosResponse?
-            
-            for try await data in apiClient.watch(request, cachePolicy: .returnCacheDataAndFetch) {
-                latestData = data
-            }
-            
-            return latestData
+            profile = try await service.profile(id: userID)
         } catch {
             debugPrint(error)
-            return nil
         }
-    }
-    
-}
-
-struct GetUserInfosRequest: Requestable {
-    typealias Data = UserInfosResponse
-    
-    func httpProperties() -> HTTPOperation<GetUserInfosRequest>.HTTPProperties {
-        .init(
-            url: APIs.Profile.getUserInfo.url(),
-            httpMethod: .get,
-            data: self
-        )
     }
 }

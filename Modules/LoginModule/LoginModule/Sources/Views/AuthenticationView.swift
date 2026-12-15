@@ -1,28 +1,59 @@
 import SwiftUI
 import Design
-import Auth
+import Account
 import Localization
 
+/// Sign-in sheet. Dismisses itself once the person is signed in.
 public struct AuthenticationView: View {
-    @Environment(\.colorScheme) var colorScheme
-    @StateObject private var viewModel: AuthenticationViewModel = .init()
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var viewModel = AuthenticationViewModel()
+    @ObservedObject private var account = AccountService.shared
 
-    public init() {
-    }
-    
+    public init() {}
+
     public var body: some View {
-        VStack(spacing: 20) {
-            swiftBuddies
-                .padding(.bottom)
-            
-            Group {
-                googleSignInButton
-                appleSignInButton
+        NavigationStack {
+            VStack(spacing: 20) {
+                swiftBuddies
+
+                L.signin_title
+                    .font(.title2.bold())
+
+                L.signin_message
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom)
+
+                Group {
+                    appleSignInButton
+                    if viewModel.isGoogleSignInEnabled {
+                        googleSignInButton
+                    }
+                }
+                .clipShape(Capsule())
+                .disabled(viewModel.isSigningIn)
+                .overlay {
+                    if viewModel.isSigningIn { ProgressView() }
+                }
             }
-            .clipShape(Capsule())
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L.$button_close.localized) { dismiss() }
+                }
+            }
+            .alert(L.$alert_error_title.localized, isPresented: $viewModel.showError) {
+                Button(L.$alert_button_ok.localized, role: .cancel) {}
+            } message: {
+                L.signin_error
+            }
+            .onChange(of: account.isSignedIn) { _, isSignedIn in
+                if isSignedIn { dismiss() }
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding()
     }
 }
 
@@ -31,33 +62,29 @@ extension AuthenticationView {
         DesignAsset.LocalMedia.swiftBuddiesImage.swiftUIImage
             .resizable()
             .aspectRatio(1, contentMode: .fit)
-            .frame(height: 250)
+            .frame(height: 180)
     }
-    
+
     private var googleSignInButton: some View {
         Button {
-            do {
-                try viewModel.signIn(provider: .google)
-            } catch {
-                debugPrint(error)
-            }
+            Task { await viewModel.signInWithGoogle() }
         } label: {
             L.button_sign_in_with_google
                 .withLoginButtonFormatting()
         }
     }
-    
+
     private var appleSignInButton: some View {
         Button {
-            do {
-                try viewModel.signIn(provider: .apple)
-            } catch {
-                debugPrint(error)
-            }
+            Task { await viewModel.signInWithApple() }
         } label: {
-            SignInWithAppleButtonViewRepresentable(type: .default, style: colorScheme == .light ? .black : .white)
+            SignInWithAppleButtonViewRepresentable(type: .signIn, style: colorScheme == .light ? .black : .white)
                 .allowsHitTesting(false)
                 .withLoginButtonFormatting()
         }
     }
+}
+
+#Preview {
+    AuthenticationView()
 }

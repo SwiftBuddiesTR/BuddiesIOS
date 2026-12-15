@@ -10,14 +10,10 @@ import SwiftUI
 import MapKit
 import CoreLocation
 import Combine
-import BuddiesNetwork
-import Network
-import SwiftData
 
 @MainActor
 class MapViewModel: ObservableObject {
     
-    private let apiClient: BuddiesClient
     private let mapService = MapService()
     private var locationManager = LocationManager.shared
    
@@ -38,27 +34,27 @@ class MapViewModel: ObservableObject {
     @Published var showExplanationText: Bool = true
     @Published var showAlert: Bool = false
     
+    /// Most meetups happen in Istanbul, so start there until the user's location (or an event) moves the map.
     @Published var region: MKCoordinateRegion = MKCoordinateRegion(
-        center: CLLocationCoordinate2D(latitude: 40, longitude: 40),
-        span: MKCoordinateSpan(latitudeDelta: 0.1, longitudeDelta: 0.1)
+        center: CLLocationCoordinate2D(latitude: 41.0082, longitude: 28.9784),
+        span: MKCoordinateSpan(latitudeDelta: 0.2, longitudeDelta: 0.2)
     )
     
     @Published var categories: Categories
     @Published var lastKnownLocation: Coord?
     
     var filteredCategories: Categories {
-        categories.filter { $0.name != "All" }
+        categories.filter { $0 != .all }
     }
     
     init() {
         self.categories = .mock
-        self.apiClient = .shared
-        self.selectedCategory = self.categories.first
+        self.selectedCategory = .all
         
         // LocationManager'ı başlat ve güncellemeleri al
         locationManager.setLocationUpdateHandler { [weak self] coordinate in
             // Konum güncellendiğinde ViewModel'deki lastKnownLocation'u güncelle
-            self?.lastKnownLocation = Coord(lat: coordinate.latitude.magnitude, lon: coordinate.longitude.magnitude)
+            self?.lastKnownLocation = Coord(lat: coordinate.latitude, lon: coordinate.longitude)
             self?.setMapRegion(to: self?.lastKnownLocation)
         }
         
@@ -69,25 +65,22 @@ class MapViewModel: ObservableObject {
     
     // MARK: DATA && FILTERING
     func getAllEvents() async {
-        allEvents = await mapService.fetchEvents()
-        DispatchQueue.main.async {
-            self.selectedEvents = self.allEvents
+        do {
+            if let fetched = try? await mapService.fetchCategories(), !fetched.isEmpty {
+                categories = [.all] + fetched
+            }
+            allEvents = try await mapService.fetchEvents(categories: categories)
+            filteredItems(items: allEvents, selectedItems: &selectedEvents)
+        } catch {
+            debugPrint(error)
         }
-        
-        print("all fetched events count: \(allEvents.count)")
-        print("all fetched events: \(allEvents)")
     }
     
     func filteredItems(items: [EventModel], selectedItems: inout [EventModel]) {
-        selectedItems.removeAll()
-        if selectedCategory?.name == "All" {
+        if selectedCategory == nil || selectedCategory == .all {
             selectedItems = items
-        }
-        
-        for item in items {
-            if selectedCategory?.name == item.category.name {
-                selectedItems.append(item)
-            }
+        } else {
+            selectedItems = items.filter { $0.category.id == selectedCategory?.id }
         }
         
         if let firstItem = selectedItems.first {
@@ -124,6 +117,43 @@ class MapViewModel: ObservableObject {
         self.region = MKCoordinateRegion(center: coordinate, span: span)
     }
     
+    
+    func deleteEvent(_ event: EventModel) async -> Bool {
+        do {
+            try await mapService.deleteEvent(id: event.id)
+            await afterRemoving(event)
+            return true
+        } catch {
+            debugPrint(error)
+            return false
+        }
+    }
+    
+    func reportEvent(_ event: EventModel, reason: String) async -> Bool {
+        do {
+            try await mapService.reportEvent(id: event.id, reason: reason)
+            return true
+        } catch {
+            debugPrint(error)
+            return false
+        }
+    }
+    
+    func blockOrganizer(of event: EventModel) async -> Bool {
+        do {
+            try await mapService.blockUser(id: event.ownerId)
+            await afterRemoving(event)
+            return true
+        } catch {
+            debugPrint(error)
+            return false
+        }
+    }
+    
+    private func afterRemoving(_ event: EventModel) async {
+        if currentEvent == event { currentEvent = nil }
+        await getAllEvents()
+    }
     
     func toggleEventList() {
         withAnimation(.easeInOut) {

@@ -9,14 +9,15 @@
 import SwiftUI
 import Design
 import Localization
+import Network
 
 struct ContributorDetailView: View {
     let contributor: Contributor
     @StateObject private var viewModel: ContributorDetailViewModel
     
-    init(contributor: Contributor) {
+    init(contributor: Contributor, client: BuddiesClient) {
         self.contributor = contributor
-        _viewModel = StateObject(wrappedValue: ContributorDetailViewModel(contributor: contributor))
+        _viewModel = StateObject(wrappedValue: ContributorDetailViewModel(contributor: contributor, client: client))
     }
     
     var body: some View {
@@ -27,6 +28,7 @@ struct ContributorDetailView: View {
                     Spacer()
                     StatsLoadingView(
                         isLoading: viewModel.isStatsLoading,
+                        stats: viewModel.contributorStats,
                         content: { stats in
                             statsSection(stats)
                         }
@@ -47,12 +49,7 @@ struct ContributorDetailView: View {
                     content: { contributions in
                         contributionsList(contributions)
                     },
-                    contributions: Array(viewModel.recentContributions ?? [])
-                )
-                
-                ScrollPositionIndicator(
-                    coordinateSpace: "scroll",
-                    onReachBottom: viewModel.fetchActivities
+                    contributions: viewModel.recentContributions
                 )
             }
             .padding(.horizontal, 16)
@@ -61,7 +58,6 @@ struct ContributorDetailView: View {
         .task(id: "fetchContributorDetails") {
             await viewModel.fetchContributorDetails()
         }
-        .coordinateSpace(name: "scroll")
         .refreshable {
             await viewModel.refresh()
         }
@@ -76,6 +72,13 @@ struct ContributorDetailView: View {
             if viewModel.isActivitiesLoading {
                 ProgressView()
                     .padding()
+            } else if viewModel.canLoadMore {
+                // Loads the next page as the end of the list scrolls into view.
+                Color.clear
+                    .frame(height: 1)
+                    .onAppear {
+                        Task { await viewModel.fetchActivities() }
+                    }
             }
         }
         .frame(maxWidth: .infinity)
@@ -95,11 +98,13 @@ struct ContributorDetailView: View {
                 .frame(height: 120)
                 .clipShape(Circle())
                 .shadow(radius: 5)
+                .accessibilityHidden(true)
             }
             
             Text(contributor.name)
                 .font(.title2)
                 .bold()
+                .accessibilityAddTraits(.isHeader)
             githubLinkButton
         }
         .frame(width: 140)
@@ -120,9 +125,9 @@ struct ContributorDetailView: View {
                 if let location = stats.location {
                     Label(location, systemImage: "location")
                 }
-                if let blog = stats.blog {
-                    Link(destination: URL(string: blog) ?? URL(string: "https://github.com")!) {
-                        Label(blog, systemImage: "link")
+                if let blogURL = stats.blogURL {
+                    Link(destination: blogURL) {
+                        Label(blogURL.host() ?? blogURL.absoluteString, systemImage: "link")
                     }
                 }
             }
@@ -135,8 +140,8 @@ struct ContributorDetailView: View {
     private func statsSection(_ stats: ContributorStats) -> some View {
         VStack(spacing: 8) {
             HStack(spacing: 16) {
-                StatView(title: "Contributions", value: "\(contributor.contributions)")
-                StatView(title: "Repos", value: "\(stats.publicRepos)")
+                StatView(title: L.$contributors_stat_contributions.localized, value: "\(contributor.contributions)")
+                StatView(title: L.$contributors_stat_repos.localized, value: "\(stats.publicRepos)")
             }
             HStack(spacing: 16) {
                 StatView(title: L.$contributors_followers.localized, value: "\(stats.followers)")
@@ -170,9 +175,9 @@ struct ContributorDetailView: View {
 // Loading wrapper views
 private struct StatsLoadingView<Content: View>: View {
     let isLoading: Bool
+    let stats: ContributorStats?
     let content: (ContributorStats) -> Content
-    @State private var stats: ContributorStats?
-    
+
     var body: some View {
         if isLoading && stats == nil {
             ProgressView()
@@ -243,6 +248,8 @@ private struct ActivitiesLoadingView<Content: View>: View {
                                     Image(systemName: "xmark.circle.fill")
                                         .font(.caption)
                                 }
+                                .accessibilityLabel(L.$contributors_clear_filters.localized)
+                                .accessibilityValue(filter.name)
                             }
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
