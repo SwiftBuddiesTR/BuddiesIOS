@@ -268,4 +268,6 @@ public enum L {
     @LocalizedString(key: "event.directions") public static var event_directions: Text
     /// Add to Calendar
     @LocalizedString(key: "event.add.to.calendar") public static var event_add_to_calendar: Text
+    /// Sign-in is turned off for now. You can still browse everything.
+    @LocalizedString(key: "signin.unavailable") public static var signin_unavailable: Text
 }

@@ -20,14 +20,22 @@ public struct AuthenticationView: View {
                 L.signin_title
                     .font(.title2.bold())
 
-                L.signin_message
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.bottom)
+                Group {
+                    if viewModel.isSignInAvailable {
+                        L.signin_message
+                    } else {
+                        L.signin_unavailable
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.bottom)
 
                 Group {
-                    appleSignInButton
+                    if viewModel.isAppleSignInEnabled {
+                        appleSignInButton
+                    }
                     if viewModel.isGoogleSignInEnabled {
                         googleSignInButton
                     }

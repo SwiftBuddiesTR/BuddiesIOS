@@ -51,13 +51,19 @@ public struct BuddiesProfileView: View {
         ContentUnavailableView {
             Label(L.$profile_guest_title.localized, systemImage: "person.crop.circle.badge.questionmark")
         } description: {
-            L.signin_message
-        } actions: {
-            Button(L.$button_sign_in.localized) {
-                showSignIn = true
+            if account.isSignInAvailable {
+                L.signin_message
+            } else {
+                L.signin_unavailable
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.orange)
+        } actions: {
+            if account.isSignInAvailable {
+                Button(L.$button_sign_in.localized) {
+                    showSignIn = true
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+            }
         }
     }
     

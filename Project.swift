@@ -2,6 +2,11 @@ import ProjectDescription
 import Foundation
 import ProjectDescriptionHelpers
 
+// Kept out of git: export these before `tuist generate` (see supabase/README.md).
+// Without them the app still builds and runs, but Learn, Map and Profile can't load.
+let supabaseURL = Environment.supabaseUrl.getString(default: "")
+let supabasePublishableKey = Environment.supabasePublishableKey.getString(default: "")
+
 let project = Project(
     name: "Buddies",
     packages: [Module.supabase, Module.markdownUI].compactMap(\.package),
@@ -18,9 +23,10 @@ let project = Project(
                     "CFBundleVersion": "1",
                     "UIMainStoryboardFile": "",
                     "UILaunchStoryboardName": "LaunchScreen",
-                    // Public values: the publishable key only grants what row-level security allows.
-                    "SUPABASE_URL": "https://hhtqatpehtpqobjlrgst.supabase.co",
-                    "SUPABASE_PUBLISHABLE_KEY": "",
+                    "SUPABASE_URL": .string(supabaseURL),
+                    "SUPABASE_PUBLISHABLE_KEY": .string(supabasePublishableKey),
+                    // Off while Buddies shares its Supabase project: logins would be shared with the other app.
+                    "SUPABASE_APPLE_ENABLED": false,
                     // Turn on after configuring the Google provider in Supabase (see supabase/README.md).
                     "SUPABASE_GOOGLE_ENABLED": false,
                     "NSLocationWhenInUseUsageDescription": "Your location is needed to provide location-based features.",
