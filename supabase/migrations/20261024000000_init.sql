@@ -1,10 +1,25 @@
 -- Buddies: profiles, events (with reporting/blocking), and learning content synced from GitHub.
+--
+-- Everything Buddies owns lives in the `buddies` schema so it can share a Supabase project
+-- with other apps: no tables, functions or triggers in `public`, and no hooks on auth.users.
+-- Moving to a dedicated project later is a dump of this schema. Apply with
+-- supabase/apply-migrations.sh, never `supabase db push` (see supabase/README.md).
+
+create schema if not exists buddies;
+
+grant usage on schema buddies to anon, authenticated, service_role;
+
+-- Same defaults Supabase gives `public`; row-level security below decides what each role sees.
+alter default privileges in schema buddies grant select, insert, update, delete on tables to anon, authenticated, service_role;
+alter default privileges in schema buddies grant usage, select on sequences to anon, authenticated, service_role;
+alter default privileges in schema buddies grant execute on functions to anon, authenticated, service_role;
+
 
 -- ---------------------------------------------------------------------------
 -- Helpers
 -- ---------------------------------------------------------------------------
 
-create or replace function public.set_updated_at()
+create or replace function buddies.set_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -19,7 +34,7 @@ $$;
 -- Profiles
 -- ---------------------------------------------------------------------------
 
-create table public.profiles (
+create table buddies.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   username text unique check (username ~ '^[A-Za-z0-9_.-]{3,30}$'),
   full_name text check (char_length(full_name) <= 100),
@@ -31,73 +46,92 @@ create table public.profiles (
 );
 
 create trigger profiles_set_updated_at
-  before update on public.profiles
-  for each row execute function public.set_updated_at();
+  before update on buddies.profiles
+  for each row execute function buddies.set_updated_at();
 
-alter table public.profiles enable row level security;
+alter table buddies.profiles enable row level security;
 
 -- Public profiles: no email or other private data lives in this table.
 create policy "Profiles are public"
-  on public.profiles for select
+  on buddies.profiles for select
   to anon, authenticated
   using (true);
 
 create policy "Users update their own profile"
-  on public.profiles for update
+  on buddies.profiles for update
   to authenticated
   using (id = (select auth.uid()))
   with check (id = (select auth.uid()));
 
--- Create a profile row for every new auth user.
-create or replace function public.handle_new_user()
-returns trigger
+-- Buddies shares auth.users with its host project, so it doesn't hook into sign-ups:
+-- every host sign-up would otherwise get a Buddies profile. The app calls this right
+-- after signing in instead; it creates the caller's profile on first use.
+create or replace function buddies.ensure_profile(p_full_name text default null)
+returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  uid uuid := auth.uid();
+  meta jsonb;
 begin
-  insert into public.profiles (id, full_name, avatar_url)
+  if uid is null then
+    raise exception 'ensure_profile: not signed in';
+  end if;
+
+  select raw_user_meta_data into meta from auth.users where id = uid;
+
+  insert into buddies.profiles as p (id, full_name, avatar_url)
   values (
-    new.id,
-    left(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'), 100),
-    left(coalesce(new.raw_user_meta_data ->> 'avatar_url', new.raw_user_meta_data ->> 'picture'), 500)
-  );
-  return new;
+    uid,
+    left(coalesce(p_full_name, meta ->> 'full_name', meta ->> 'name'), 100),
+    left(coalesce(meta ->> 'avatar_url', meta ->> 'picture'), 500)
+  )
+  on conflict (id) do update
+    set full_name = coalesce(p.full_name, excluded.full_name);
 end;
 $$;
 
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
+-- Deletes everything Buddies stores about the caller: their profile, and through it their
+-- events, reports and blocks. The login itself lives in the shared auth.users and stays.
+create or replace function buddies.delete_account()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from buddies.profiles where id = auth.uid();
+$$;
 
 -- ---------------------------------------------------------------------------
 -- Events
 -- ---------------------------------------------------------------------------
 
-create table public.event_categories (
+create table buddies.event_categories (
   id text primary key,
   name text not null,
   color text not null check (color ~ '^#[0-9A-Fa-f]{6}$'),
   position int not null default 0
 );
 
-alter table public.event_categories enable row level security;
+alter table buddies.event_categories enable row level security;
 
 create policy "Event categories are public"
-  on public.event_categories for select
+  on buddies.event_categories for select
   to anon, authenticated
   using (true);
 
-insert into public.event_categories (id, name, color, position) values
+insert into buddies.event_categories (id, name, color, position) values
   ('meeting', 'Meeting', '#FF0000', 1),
   ('study-buddy', 'Study Buddy', '#FF8C00', 2),
   ('places-to-work', 'Places to Work', '#006400', 3),
   ('swiftbuddies-event', 'SwiftBuddies Event', '#0000FF', 4);
 
-create table public.events (
+create table buddies.events (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
-  category_id text not null references public.event_categories (id),
+  owner_id uuid not null default auth.uid() references buddies.profiles (id) on delete cascade,
+  category_id text not null references buddies.event_categories (id),
   name text not null check (char_length(name) between 1 and 120),
   description text not null default '' check (char_length(description) <= 2000),
   starts_at timestamptz not null,
@@ -110,108 +144,108 @@ create table public.events (
   check (ends_at >= starts_at)
 );
 
-create index events_ends_at_idx on public.events (ends_at);
-create index events_owner_id_idx on public.events (owner_id);
-create index events_category_id_idx on public.events (category_id);
+create index events_ends_at_idx on buddies.events (ends_at);
+create index events_owner_id_idx on buddies.events (owner_id);
+create index events_category_id_idx on buddies.events (category_id);
 
-create table public.blocked_users (
-  blocker_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
-  blocked_id uuid not null references public.profiles (id) on delete cascade,
+create table buddies.blocked_users (
+  blocker_id uuid not null default auth.uid() references buddies.profiles (id) on delete cascade,
+  blocked_id uuid not null references buddies.profiles (id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key (blocker_id, blocked_id),
   check (blocker_id <> blocked_id)
 );
 
-create index blocked_users_blocked_id_idx on public.blocked_users (blocked_id);
+create index blocked_users_blocked_id_idx on buddies.blocked_users (blocked_id);
 
-alter table public.blocked_users enable row level security;
+alter table buddies.blocked_users enable row level security;
 
 create policy "Users see their own blocks"
-  on public.blocked_users for select
+  on buddies.blocked_users for select
   to authenticated
   using (blocker_id = (select auth.uid()));
 
 create policy "Users block others"
-  on public.blocked_users for insert
+  on buddies.blocked_users for insert
   to authenticated
   with check (blocker_id = (select auth.uid()));
 
 create policy "Users unblock others"
-  on public.blocked_users for delete
+  on buddies.blocked_users for delete
   to authenticated
   using (blocker_id = (select auth.uid()));
 
-alter table public.events enable row level security;
+alter table buddies.events enable row level security;
 
 create policy "Visible events are public"
-  on public.events for select
+  on buddies.events for select
   to anon, authenticated
   using (
     (not hidden or owner_id = (select auth.uid()))
     and not exists (
-      select 1 from public.blocked_users b
+      select 1 from buddies.blocked_users b
       where b.blocker_id = (select auth.uid()) and b.blocked_id = events.owner_id
     )
   );
 
 create policy "Users create their own events"
-  on public.events for insert
+  on buddies.events for insert
   to authenticated
   with check (owner_id = (select auth.uid()) and not hidden);
 
 create policy "Users update their own events"
-  on public.events for update
+  on buddies.events for update
   to authenticated
   using (owner_id = (select auth.uid()))
   with check (owner_id = (select auth.uid()) and not hidden);
 
 create policy "Users delete their own events"
-  on public.events for delete
+  on buddies.events for delete
   to authenticated
   using (owner_id = (select auth.uid()));
 
-create table public.reports (
+create table buddies.reports (
   id bigint generated always as identity primary key,
-  reporter_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
-  event_id uuid not null references public.events (id) on delete cascade,
+  reporter_id uuid not null default auth.uid() references buddies.profiles (id) on delete cascade,
+  event_id uuid not null references buddies.events (id) on delete cascade,
   reason text not null check (char_length(reason) between 1 and 500),
   created_at timestamptz not null default now(),
   unique (reporter_id, event_id)
 );
 
-create index reports_event_id_idx on public.reports (event_id);
+create index reports_event_id_idx on buddies.reports (event_id);
 
-alter table public.reports enable row level security;
+alter table buddies.reports enable row level security;
 
 create policy "Users file reports"
-  on public.reports for insert
+  on buddies.reports for insert
   to authenticated
   with check (reporter_id = (select auth.uid()));
 
 -- Hide an event after 3 distinct reports until someone reviews it in the dashboard.
-create or replace function public.hide_reported_event()
+create or replace function buddies.hide_reported_event()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
-  if (select count(*) from public.reports where event_id = new.event_id) >= 3 then
-    update public.events set hidden = true where id = new.event_id;
+  if (select count(*) from buddies.reports where event_id = new.event_id) >= 3 then
+    update buddies.events set hidden = true where id = new.event_id;
   end if;
   return new;
 end;
 $$;
 
 create trigger reports_hide_event
-  after insert on public.reports
-  for each row execute function public.hide_reported_event();
+  after insert on buddies.reports
+  for each row execute function buddies.hide_reported_event();
 
 -- ---------------------------------------------------------------------------
 -- Learning content (written only by the content-sync Edge Function)
 -- ---------------------------------------------------------------------------
 
-create table public.modules (
+create table buddies.modules (
   slug text primary key check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   title text not null,
   summary text not null default '',
@@ -226,8 +260,8 @@ create table public.modules (
   updated_at timestamptz not null default now()
 );
 
-create table public.lessons (
-  module_slug text not null references public.modules (slug) on delete cascade,
+create table buddies.lessons (
+  module_slug text not null references buddies.modules (slug) on delete cascade,
   slug text not null check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   position int not null,
   title text not null,
@@ -238,22 +272,22 @@ create table public.lessons (
   primary key (module_slug, slug)
 );
 
-alter table public.modules enable row level security;
-alter table public.lessons enable row level security;
+alter table buddies.modules enable row level security;
+alter table buddies.lessons enable row level security;
 
 create policy "Modules are public"
-  on public.modules for select
+  on buddies.modules for select
   to anon, authenticated
   using (true);
 
 create policy "Lessons are public"
-  on public.lessons for select
+  on buddies.lessons for select
   to anon, authenticated
   using (true);
 
 -- Replaces all content with the payload in one transaction. Rows only get a new
 -- updated_at when their content actually changed.
-create or replace function public.sync_content(payload jsonb)
+create or replace function buddies.sync_content(payload jsonb)
 returns jsonb
 language plpgsql
 set search_path = ''
@@ -272,10 +306,10 @@ begin
   select array_agg(x ->> 'slug') into module_slugs
   from jsonb_array_elements(payload -> 'modules') x;
 
-  delete from public.modules where slug <> all (module_slugs);
+  delete from buddies.modules where slug <> all (module_slugs);
 
   for m in select * from jsonb_array_elements(payload -> 'modules') loop
-    insert into public.modules as t (
+    insert into buddies.modules as t (
       slug, title, summary, level, tags, authors, cover_url, position,
       lesson_count, estimated_minutes, source_url
     ) values (
@@ -313,11 +347,11 @@ begin
     select coalesce(array_agg(x ->> 'slug'), '{}') into lesson_slugs
     from jsonb_array_elements(m -> 'lessons') x;
 
-    delete from public.lessons
+    delete from buddies.lessons
     where module_slug = m ->> 'slug' and slug <> all (lesson_slugs);
 
     for l in select * from jsonb_array_elements(m -> 'lessons') loop
-      insert into public.lessons as t (
+      insert into buddies.lessons as t (
         module_slug, slug, position, title, body_md, estimated_minutes, source_url
       ) values (
         m ->> 'slug',
@@ -347,6 +381,18 @@ begin
 end;
 $$;
 
--- Supabase grants EXECUTE on new functions to anon/authenticated by default.
-revoke execute on function public.sync_content(jsonb) from public, anon, authenticated;
-grant execute on function public.sync_content(jsonb) to service_role;
+-- ---------------------------------------------------------------------------
+-- Function access
+-- ---------------------------------------------------------------------------
+
+-- The default privileges above grant EXECUTE to everyone; narrow it per function.
+revoke execute on function buddies.sync_content(jsonb) from public, anon, authenticated;
+grant execute on function buddies.sync_content(jsonb) to service_role;
+
+revoke execute on function buddies.ensure_profile(text) from public, anon;
+revoke execute on function buddies.delete_account() from public, anon;
+grant execute on function buddies.ensure_profile(text), buddies.delete_account() to authenticated;
+
+-- Trigger functions are only called by their triggers.
+revoke execute on function buddies.set_updated_at() from public, anon, authenticated;
+revoke execute on function buddies.hide_reported_event() from public, anon, authenticated;

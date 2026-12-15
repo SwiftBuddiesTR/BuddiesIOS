@@ -1,15 +1,17 @@
 // Reads the learning content from GitHub (content/manifest.json + each module's module.json and
-// Markdown lessons), normalizes it, and replaces the `modules`/`lessons` tables in one transaction.
+// Markdown lessons), normalizes it, and replaces `buddies.modules`/`buddies.lessons` in one transaction.
 //
 // Called by .github/workflows/content-sync.yml with the `x-sync-secret` header.
+// Buddies shares its Supabase project with another app, so this function's name and its
+// secrets carry a `buddies`/`BUDDIES_` prefix.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { timingSafeEqual } from "jsr:@std/crypto@1/timing-safe-equal";
 
-const REPO = Deno.env.get("CONTENT_REPO") ?? "SwiftBuddiesTR/BuddiesIOS";
-const REF = Deno.env.get("CONTENT_REF") ?? "dev";
-const ROOT = Deno.env.get("CONTENT_PATH") ?? "content";
-const SYNC_SECRET = Deno.env.get("SYNC_SECRET") ?? "";
+const REPO = Deno.env.get("BUDDIES_CONTENT_REPO") ?? "SwiftBuddiesTR/BuddiesIOS";
+const REF = Deno.env.get("BUDDIES_CONTENT_REF") ?? "dev";
+const ROOT = Deno.env.get("BUDDIES_CONTENT_PATH") ?? "content";
+const SYNC_SECRET = Deno.env.get("BUDDIES_SYNC_SECRET") ?? "";
 
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/${REF}/${ROOT}`;
 const BLOB_BASE = `https://github.com/${REPO}/blob/${REF}/${ROOT}`;
@@ -163,7 +165,7 @@ Deno.serve(async (req) => {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      { auth: { persistSession: false } },
+      { auth: { persistSession: false }, db: { schema: "buddies" } },
     );
     const { data, error } = await supabase.rpc("sync_content", { payload: { modules } });
     if (error) throw error;

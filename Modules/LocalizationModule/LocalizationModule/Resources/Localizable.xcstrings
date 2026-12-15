@@ -2091,6 +2091,23 @@
           }
         }
       }
+    },
+    "signin.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in is turned off for now. You can still browse everything."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş şimdilik kapalı. Yine de her şeye göz atabilirsin."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

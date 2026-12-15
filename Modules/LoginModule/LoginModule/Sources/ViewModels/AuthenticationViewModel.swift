@@ -12,7 +12,9 @@ final class AuthenticationViewModel: ObservableObject {
         self.account = account ?? .shared
     }
 
+    var isAppleSignInEnabled: Bool { account.isAppleSignInEnabled }
     var isGoogleSignInEnabled: Bool { account.isGoogleSignInEnabled }
+    var isSignInAvailable: Bool { account.isSignInAvailable }
 
     func signInWithApple() async {
         await signIn { try await self.account.signInWithApple() }
