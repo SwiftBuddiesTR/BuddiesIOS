@@ -1,0 +1,30 @@
+name: Content sync
+
+# Pushes content/ to Supabase so the app's Learn tab picks it up. The daily run repairs any
+# drift, for example after a manual edit in the dashboard.
+
+on:
+  push:
+    branches: [dev]
+    paths: ["content/**"]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: content-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call content-sync
+        env:
+          FUNCTION_URL: ${{ secrets.BUDDIES_SUPABASE_URL }}/functions/v1/buddies-content-sync
+          SYNC_SECRET: ${{ secrets.CONTENT_SYNC_SECRET }}
+        run: |
+          status=$(curl -sS -o response.json -w '%{http_code}' -X POST "$FUNCTION_URL" \
+            -H "x-sync-secret: $SYNC_SECRET")
+          cat response.json
+          test "$status" = "200"

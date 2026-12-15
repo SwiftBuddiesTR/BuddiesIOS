@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schema/module.schema.json",
+  "title": "State in SwiftUI",
+  "summary": "Where a view's data lives, who is allowed to change it, and how changes flow back into the UI.",
+  "level": "intermediate",
+  "tags": ["swiftui", "state", "observation"],
+  "authors": [{ "name": "SwiftBuddies", "github": "SwiftBuddiesTR" }],
+  "lessons": [
+    { "slug": "state", "file": "01-state.md" },
+    { "slug": "binding", "file": "02-binding.md" },
+    { "slug": "observable-models", "file": "03-observable-models.md" }
+  ]
+}

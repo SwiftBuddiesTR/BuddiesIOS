@@ -1,0 +1,23 @@
+{
+  "pins" : [
+    {
+      "identity" : "buddiesnetwork",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/darkbringer1/BuddiesNetwork.git",
+      "state" : {
+        "revision" : "5ba685d3b228efe552604f2050ae5064f5555337",
+        "version" : "0.0.6"
+      }
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "41982a3656a71c768319979febd796c6fd111d5c",
+        "version" : "1.5.0"
+      }
+    }
+  ],
+  "version" : 2
+}
