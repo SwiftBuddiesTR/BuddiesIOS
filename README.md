@@ -76,7 +76,7 @@ The app has four tabs. Browsing needs no account; signing in (Apple or Google) i
 - Contributors: A nod to individuals who've contributed to the project, serving as a portfolio showcase.
 - Profile: Your public profile, settings, and the About section.
 
-The backend is a single Supabase project: see [`supabase/README.md`](supabase/README.md).
+The backend is Supabase. Buddies keeps everything in its own `buddies` schema inside a shared project: see [`supabase/README.md`](supabase/README.md).
 
 <a name="Roadmap"></a> 
 ## Roadmap

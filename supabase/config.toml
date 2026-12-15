@@ -1,3 +1,10 @@
+# Local development only (`supabase start`).
+#
+# In production Buddies shares a Supabase project with another app and lives entirely in the
+# `buddies` schema. Never run `supabase config push` or `supabase db push` against that project
+# from this folder: they would overwrite the host app's settings and migration history.
+# See README.md in this folder.
+#
 # For detailed configuration reference documentation, visit:
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
@@ -10,7 +17,7 @@ enabled = true
 port = 54321
 # Schemas to expose in your API. Tables, views and stored procedures in this schema will get API
 # endpoints. `public` and `graphql_public` schemas are included by default.
-schemas = ["public", "graphql_public"]
+schemas = ["public", "graphql_public", "buddies"]
 # Extra schemas to add to the search_path of every request.
 extra_search_path = ["public", "extensions"]
 # The maximum number of rows returns from a view, table, or stored procedure. Limits payload size
@@ -418,8 +425,5 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
 
 # Called by the GitHub Action with a shared secret, not a user JWT.
-[functions.content-sync]
+[functions.buddies-content-sync]
 verify_jwt = false
-
-[functions.delete-account]
-verify_jwt = true

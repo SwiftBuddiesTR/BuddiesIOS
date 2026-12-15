@@ -20,6 +20,6 @@ content/
 
 ## What happens after merge
 
-When a change under `content/` lands on the `dev` branch, a GitHub Action calls the `content-sync` function. It reads every file, checks it, and updates the app's database in a single step. If anything is invalid (a missing file, a bad slug), nothing changes and the Action fails with a list of problems, so a broken PR can never wipe out live lessons.
+When a change under `content/` lands on the `dev` branch, a GitHub Action calls the `buddies-content-sync` function. It reads every file, checks it, and updates the app's database in a single step. If anything is invalid (a missing file, a bad slug), nothing changes and the Action fails with a list of problems, so a broken PR can never wipe out live lessons.
 
 The app picks up the new content the next time someone opens the Learn tab.
